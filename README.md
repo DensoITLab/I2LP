@@ -2,9 +2,9 @@
 
 **Iterative ILP with Update-Size Control for Reducing Surrogate–Task Mismatch in Bit-Width Selection**
 
-Shinya Gongyo, Ryosuke Ogasawara, Tatsuya Moe, Masafumi Mori, Yusuke Sekikawa, and Mitsuru Ambai
+Shinya Gongyo<sup>1</sup>, Ryosuke Ogasawara<sup>1</sup>, Tatsuya Moe<sup>1</sup>, Masafumi Mori<sup>2</sup>, Yusuke Sekikawa<sup>1</sup>, and Mitsuru Ambai<sup>1</sup>
 
-DENSO IT Laboratory · DENSO Corporation
+<sup>1</sup> DENSO IT Laboratory · <sup>2</sup> DENSO Corporation
 
 I2LP iteratively refines mixed-precision bit allocations by generating update-size-constrained ILP candidates and accepting improvements evaluated with the network-level task loss. The reconstruction-aware variant, recI2LP, incorporates reconstruction into bit selection.
 
