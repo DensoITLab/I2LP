@@ -2,24 +2,148 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1">
-  <title>I2LP | NeurIPS 2026</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087e6b">
+  <title>I2LP — Mixed-Precision Bit Selection | NeurIPS 2026</title>
+  <meta name="description" content="I2LP reduces surrogate–task mismatch in mixed-precision bit-width selection through iterative ILP proposals, update-size control, and task-loss evaluation.">
+  <meta property="og:title" content="I2LP | NeurIPS 2026">
+  <meta property="og:description" content="A better surrogate optimum need not yield a better task loss. Explore I2LP for mixed-precision bit selection.">
+  <meta property="og:type" content="website">
+  <meta name="citation_title" content="Iterative ILP with Update-Size Control for Reducing Surrogate–Task Mismatch in Bit-Width Selection">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_conference_title" content="Advances in Neural Information Processing Systems">
+  <meta name="citation_author" content="Shinya Gongyo">
+  <meta name="citation_author" content="Ryosuke Ogasawara">
+  <meta name="citation_author" content="Tatsuya Moe">
+  <meta name="citation_author" content="Masafumi Mori">
+  <meta name="citation_author" content="Yusuke Sekikawa">
+  <meta name="citation_author" content="Mitsuru Ambai">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "name": "Iterative ILP with Update-Size Control for Reducing Surrogate–Task Mismatch in Bit-Width Selection", "headline": "Iterative ILP with Update-Size Control for Reducing Surrogate–Task Mismatch in Bit-Width Selection", "inLanguage": "en", "datePublished": "2026", "author": [{"@type": "Person", "name": "Shinya Gongyo"}, {"@type": "Person", "name": "Ryosuke Ogasawara"}, {"@type": "Person", "name": "Tatsuya Moe"}, {"@type": "Person", "name": "Masafumi Mori"}, {"@type": "Person", "name": "Yusuke Sekikawa"}, {"@type": "Person", "name": "Mitsuru Ambai"}], "description": "I2LP uses iterative integer linear programming with update-size control and task-loss evaluation for mixed-precision bit-width selection."}</script>
+  <script src="config.js" defer></script>
+  <script src="assets/site.js" defer></script>
 </head>
-<body>
-  <h1>I2LP</h1>
-  <h2>
-    Iterative ILP with Update-Size Control
-    for Reducing Surrogate-Task Mismatch
-    in Bit-Width Selection
-  </h2>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">IT</span><div class="brand-text">DENSO IT LAB<span>Compression research</span></div></div>
+    <nav class="nav" aria-label="Main navigation"><a href="#insight">Insight</a><a href="#method">Method</a><a href="#results">Results</a><a class="nav-citation" href="#citation">Cite</a></nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="paper-title">
+    <div class="wrap">
+      <div class="eyebrow"><span>NeurIPS 2026</span><span class="dot" aria-hidden="true"></span><span>Mixed-precision quantization</span></div>
+      <div class="wordmark" aria-label="I2LP">I<span class="two">2</span>LP</div>
+      <h1 id="paper-title">Iterative ILP with Update-Size Control for Reducing<br class="desktop-break"> Surrogate–Task Mismatch in Bit-Width Selection</h1>
+      <p class="hero-description">Generate bit allocations with a surrogate.<br>Choose and refine them with the task loss.</p>
+      <div class="authors" aria-label="Authors"><span>Shinya Gongyo<sup>1</sup></span><span>Ryosuke Ogasawara<sup>1</sup></span><span>Tatsuya Moe<sup>1</sup></span><span>Masafumi Mori<sup>2</sup></span><span>Yusuke Sekikawa<sup>1</sup></span><span>Mitsuru Ambai<sup>1</sup></span></div>
+      <p class="affiliations"><span><sup>1</sup> DENSO IT Laboratory</span><span><sup>2</sup> DENSO Corporation</span></p>
+      <div class="actions">
+        <button class="button" type="button" data-resource="paper" disabled aria-label="Paper link forthcoming"><svg aria-hidden="true" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l5 5v17H8z"/><path d="M16 3v6h5M11 14h7M11 18h7"/></svg>Paper · forthcoming</button>
+        <button class="button" type="button" data-resource="code" disabled aria-label="Code release forthcoming"><svg aria-hidden="true" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m11 8-7 7 7 7m8-14 7 7-7 7m-2-18-4 24"/></svg>Code · forthcoming</button>
+        <a class="button primary" href="#citation"><svg aria-hidden="true" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9h7v7H8c0 4 3 5 5 5M18 9h7v7h-6c0 4 3 5 5 5"/></svg>BibTeX</a>
+      </div>
+      <p class="availability">Paper and code links will be added upon release.</p>
+    </div>
+  </section>
+  <div class="wrap"><div class="scope-line"><span><strong>PTQ &amp; QAT</strong></span><span>CNNs &amp; Vision Transformers</span><span>Object detection</span><span>Weight-only LLM quantization</span></div></div>
 
-  <p>NeurIPS 2026</p>
+  <section id="insight" class="section insight" aria-labelledby="insight-title">
+    <div class="wrap">
+      <div class="section-index">01 / The key observation</div>
+      <div class="section-heading">
+        <h2 id="insight-title">A better surrogate optimum can yield a worse task loss.</h2>
+        <p>Measuring the effect of changing one layer is not enough to predict the effect of changing many layers together. Their interactions can change both the ranking of bit allocations and the sign of an improvement.</p>
+      </div>
+      <figure class="figure-frame">
+        <div class="figure-labels"><span><strong>(a)</strong> Top-ranked unrestricted surrogate candidates</span><span><strong>(b)</strong> Candidates with different update-size limits</span></div>
+        <button class="figure-open" data-zoom type="button" aria-label="Enlarge Figure 1: surrogate and task loss mismatch"><img class="figure-image" src="assets/motivation.png" width="1616" height="624" alt="Two plots from the paper. Left: the surrogate-optimal ILP solution, shown as a red cross, increases task loss despite another candidate reducing it. Right: the best evaluated update-size candidate is a green star at an intermediate M, while the unrestricted solution is worse."></button>
+        <figcaption class="figure-caption"><span class="figure-number">FIGURE 1</span><span>MobileNet-V2 under a 4-bit-equivalent BOPs budget, relative to a uniform 4-bit reference. The green star in (b) is the best evaluated update-size candidate; it is not a certified global task-loss optimum. Click the figure to enlarge.</span></figcaption>
+      </figure>
+      <div class="insight-notes">
+        <div class="insight-note"><strong><span class="legend-mark" aria-hidden="true">×</span>Optimizing the surrogate alone can mislead.</strong>The unrestricted surrogate optimum can increase the evaluated task loss, even when a better evaluated candidate exists.</div>
+        <div class="insight-note"><strong><span class="legend-mark star" aria-hidden="true">★</span>Control the update size, then evaluate the task.</strong>Testing several limits on the number of changed layers provides candidates with different interaction patterns.</div>
+      </div>
+      <div class="principle"><div class="formula">ΔL<sub>task</sub> = Σ<sub>i</sub> ΔL<sub>i</sub> + interactions</div><p>Single-layer effects are measured directly. Their additive sum is exact for a one-layer change under consistent evaluation, but can miss interactions in joint changes.</p></div>
+    </div>
+  </section>
 
-  <h2>Overview</h2>
-  <p>
-    I2LP reduces surrogate-task mismatch in
-    mixed-precision bit-width selection.
-  </p>
+  <section id="method" class="section" aria-labelledby="method-title">
+    <div class="wrap">
+      <div class="section-index">02 / How I2LP works</div>
+      <div class="section-heading"><h2 id="method-title">Propose with ILP.<br>Accept with the task loss.</h2><p>After obtaining a budget-feasible reference, I2LP repeatedly rebuilds a local surrogate, proposes updates under multiple size limits, and accepts the best candidate only when it reduces the evaluated task loss.</p></div>
+      <figure class="figure-frame">
+        <button class="figure-open method-figure" data-zoom type="button" aria-label="Enlarge Figure 2: I2LP algorithm"><img src="assets/overview.png" width="1208" height="628" loading="lazy" alt="Algorithm overview from the paper. Single-shot ILP computes surrogate terms once. I2LP recomputes single-layer terms around the current reference, solves multiple update-size-constrained ILPs, evaluates each candidate with the task loss, and repeats only after an improvement."></button>
+        <figcaption class="figure-caption"><span class="figure-number">FIGURE 2</span><span>Single-shot ILP and iterative refinement with I2LP. The surrogate terms are computed once per reference and shared across the update-size-constrained ILPs.</span></figcaption>
+      </figure>
+      <div class="method-steps">
+        <div class="step"><div class="step-number">01 / RE-ESTIMATE</div><h3>Measure one-layer effects</h3><p>Evaluate the task-loss change of each candidate bit-width around the current reference.</p></div>
+        <div class="step"><div class="step-number">02 / PROPOSE</div><h3>Solve for several limits</h3><p>Use ILP to satisfy the resource budget while allowing at most <em>M</em> layers to change.</p></div>
+        <div class="step"><div class="step-number">03 / EVALUATE</div><h3>Compare complete models</h3><p>Evaluate the network-level task loss of the proposed configurations and select the best one.</p></div>
+        <div class="step"><div class="step-number">04 / REFINE</div><h3>Accept only an improvement</h3><p>Update the reference if the loss decreases. Recompute the surrogate and repeat; otherwise stop.</p></div>
+      </div>
+      <p class="method-note">The task loss is the network-level objective used during selection, such as a distillation KL divergence. It is evaluated separately from the final reported accuracy or perplexity. The acceptance rule concerns this evaluated loss after budget-feasible initialization.</p>
+      <div class="variant-note"><h3>recI2LP</h3><p>For reconstruction-based PTQ, recI2LP measures the single-layer effects after reconstruction, so the surrogate accounts for the reconstruction procedure used in the quantization pipeline.</p></div>
+    </div>
+  </section>
+
+  <section id="results" class="section" aria-labelledby="results-title">
+    <div class="wrap">
+      <div class="section-index">03 / Selected results</div>
+      <div class="section-heading results-heading"><h2 id="results-title">One bit-selection framework.<br>Multiple quantization settings.</h2><p>Results cover post-training quantization, reconstruction, quantization-aware training, and selected-weight quantization of Qwen3-8B. Comparisons are made within each stated evaluation setting.</p></div>
+      <div class="tabs" role="tablist" aria-label="Quantization settings">
+        <button class="tab" id="tab-vision" role="tab" aria-selected="true" aria-controls="panel-vision" tabindex="0">Vision PTQ</button>
+        <button class="tab" id="tab-rec" role="tab" aria-selected="false" aria-controls="panel-rec" tabindex="-1">recI2LP</button>
+        <button class="tab" id="tab-qat" role="tab" aria-selected="false" aria-controls="panel-qat" tabindex="-1">QAT</button>
+        <button class="tab" id="tab-llm" role="tab" aria-selected="false" aria-controls="panel-llm" tabindex="-1">Qwen3-8B</button>
+      </div>
+      <div role="tabpanel" id="panel-vision" aria-labelledby="tab-vision" tabindex="0">
+        <div class="result-intro"><div><h3>Preserving performance at lower precision</h3><p>For DETR-R50, bit selection recovers much of the accuracy lost by uniform precision under the same calibration pipeline, without weight reconstruction.</p></div><div class="result-callout"><strong>+21.6 AP</strong><span>DETR-R50 at a 6-bit-equivalent BOPs budget</span></div></div>
+        <h4 class="table-heading">DETR-R50 · COCO 2017</h4><div class="table-wrap"><table aria-label="DETR-R50 post-training quantization results on COCO 2017"><thead><tr><th scope="col">Budget</th><th scope="col">Allocation</th><th scope="col" class="num">BOPs (T) ↓</th><th scope="col" class="num">COCO AP ↑</th></tr></thead><tbody><tr class=""><td>8-bit equivalent</td><td>Uniform (MSEinit)</td><td class="num">9.9943</td><td class="num">39.4</td></tr><tr class="ours"><td>8-bit equivalent</td><td><strong>I2LP</strong></td><td class="num">9.9942</td><td class="num"><strong>41.4</strong></td></tr><tr class="paired-start"><td>6-bit equivalent</td><td>Uniform (MSEinit)</td><td class="num">5.6217</td><td class="num">17.0</td></tr><tr class="ours"><td>6-bit equivalent</td><td><strong>I2LP</strong></td><td class="num">5.6215</td><td class="num"><strong>38.6</strong></td></tr><tr class="paired-start"><td>5-bit equivalent</td><td>Uniform (MSEinit)</td><td class="num">3.9040</td><td class="num">1.5</td></tr><tr class="ours"><td>5-bit equivalent</td><td><strong>I2LP</strong></td><td class="num">3.9039</td><td class="num"><strong>33.7</strong></td></tr></tbody></table></div>
+        <p class="table-note">Uniform baselines use MSE-based quantizer initialization. I2LP uses mixed weight and activation precision at slightly lower BOPs. The FP32 reference achieves 41.9 AP. Source: paper Table 2.</p>
+        <h4 class="table-heading">DINOv3 · ImageNet-1K linear probing</h4><div class="table-wrap"><table aria-label="DINOv3 ImageNet-1K linear-probe Top-1 accuracy under matched 6-bit BOPs budgets"><thead><tr><th scope="col">Backbone</th><th scope="col">Uniform 6-bit Top-1 ↑</th><th scope="col" class="num">I2LP Top-1 ↑</th><th scope="col" class="num">BOPs: uniform / I2LP (T) ↓</th></tr></thead><tbody><tr class=""><td>DINOv3-S</td><td>63.24</td><td class="num"><strong>69.41</strong></td><td class="num">0.1691 / 0.1688</td></tr><tr class=""><td>DINOv3-B</td><td>64.56</td><td class="num"><strong>77.15</strong></td><td class="num">0.6455 / 0.6443</td></tr><tr class=""><td>DINOv3-L</td><td>78.01</td><td class="num"><strong>84.08</strong></td><td class="num">2.2620 / 2.2570</td></tr><tr class=""><td>DINOv3-H+</td><td>81.98</td><td class="num"><strong>87.89</strong></td><td class="num">6.1960 / 6.1910</td></tr></tbody></table></div>
+        <p class="table-note">Top-1 accuracy (%), with matched 6-bit-equivalent BOPs budgets. Source: paper Table 3.</p>
+      </div>
+      <div role="tabpanel" id="panel-rec" aria-labelledby="tab-rec" tabindex="0" hidden>
+        <div class="result-intro"><div><h3>Bit selection that accounts for reconstruction</h3><p>recI2LP combines mixed-precision allocation with QDrop reconstruction, improving classification accuracy at similar or lower BOPs.</p></div><div class="result-callout"><strong>+1.77 pp</strong><span>MobileNet-V2 Top-1 at approximately 4.81 G BOPs</span></div></div>
+        <div class="table-wrap"><table aria-label="Reconstruction-aware bit selection on ImageNet-1K with QDrop"><thead><tr><th scope="col">Model</th><th scope="col">Allocation</th><th scope="col" class="num">BOPs (G) ↓</th><th scope="col" class="num">Top-1 (%) ↑</th></tr></thead><tbody><tr class=""><td>ResNet-18</td><td>Uniform + QDrop</td><td class="num">29.03</td><td class="num">69.13</td></tr><tr class="ours"><td>ResNet-18</td><td><strong>recI2LP + QDrop</strong></td><td class="num">28.79</td><td class="num"><strong>70.21</strong></td></tr><tr class="paired-start"><td>MobileNet-V2</td><td>Uniform + QDrop</td><td class="num">4.812</td><td class="num">66.77</td></tr><tr class="ours"><td>MobileNet-V2</td><td><strong>recI2LP + QDrop</strong></td><td class="num">4.806</td><td class="num"><strong>68.54</strong></td></tr></tbody></table></div>
+        <p class="table-note">ImageNet-1K Top-1 accuracy (%). Both pipelines use QDrop for reconstruction; allocations and realized BOPs differ as shown. Source: paper Table 1.</p>
+      </div>
+      <div role="tabpanel" id="panel-qat" aria-labelledby="tab-qat" tabindex="0" hidden>
+        <div class="result-intro"><div><h3>Useful allocations after quantization-aware training</h3><p>Bit selection runs before QAT. The selected configurations remain fixed during subsequent LSQ training, giving competitive or improved accuracy–BOPs trade-offs against the reported baselines.</p></div></div>
+        <figure class="figure-frame qat-figure"><button class="figure-open" data-zoom type="button" aria-label="Enlarge Figure 3: QAT results"><img src="assets/qat.png" width="1456" height="560" loading="lazy" alt="QAT accuracy versus G BOPs for ResNet-18 and MobileNet-V2 from the paper. I2LP is shown as red diamonds and compared with reported mixed-precision QAT baselines."></button><figcaption class="figure-caption"><span class="figure-number">FIGURE 3</span><span>ResNet-18 (left) and MobileNet-V2 (right), ImageNet-1K. These experiments evaluate selected configurations after training; bit-widths are not optimized jointly with QAT.</span></figcaption></figure>
+      </div>
+      <div role="tabpanel" id="panel-llm" aria-labelledby="tab-llm" tabindex="0" hidden>
+        <div class="result-intro"><div><h3>Extending bit selection to Qwen3-8B</h3><p>With a parameter-weighted 3-bit budget on selected linear-layer weights, I2LP improves both perplexity and the six-task average over uniform allocation in the symmetric-quantization setting.</p></div><div class="result-callout"><strong>41.52 → 18.12</strong><span>WikiText-2 perplexity before RMSNorm tuning</span></div></div>
+        <div class="table-wrap"><table aria-label="Qwen3-8B under a parameter-weighted 3-bit budget for selected weights"><thead><tr><th scope="col">Allocation</th><th scope="col">Post-selection tuning</th><th scope="col" class="num">WikiText-2 PPL ↓</th><th scope="col" class="num">Six-task avg. (%) ↑</th></tr></thead><tbody><tr class=""><td>BF16 reference</td><td>—</td><td class="num">9.73</td><td class="num">74.13</td></tr><tr class="paired-start"><td>Uniform 3-bit</td><td>None</td><td class="num">41.52</td><td class="num">51.77</td></tr><tr class="ours"><td><strong>I2LP, 3-bit budget</strong></td><td>None</td><td class="num"><strong>18.12</strong></td><td class="num"><strong>57.64</strong></td></tr><tr class="paired-start"><td>Uniform 3-bit</td><td>RMSNorm only</td><td class="num">12.99</td><td class="num">66.14</td></tr><tr class="ours"><td><strong>I2LP, 3-bit budget</strong></td><td>RMSNorm only</td><td class="num"><strong>12.41</strong></td><td class="num"><strong>67.68</strong></td></tr></tbody></table></div>
+        <div class="result-scope"><div><h4>What the 3-bit budget covers</h4><p>216 linear layers containing 5.13B selected weights. Other weights and activations remain in BF16. This is a selected-weight payload budget, excluding quantizer metadata; it is not a whole-model memory measurement.</p></div><div><h4>How performance is evaluated</h4><p>WikiText-2 perplexity and a zero-shot average over PIQA, ARC-Easy, ARC-Challenge, HellaSwag, WinoGrande, and BoolQ. RMSNorm-only tuning is a separate post-selection stage.</p></div></div>
+        <p class="result-figure-note">Source: camera-ready revision material, Qwen3-8B experiment table. Reported values are point estimates from the stated experimental configuration.</p>
+        <details class="details"><summary>Additional settings: 4-bit budget and AWQ integration</summary><div><h4 class="table-heading">Symmetric quantization · 4-bit selected-weight budget</h4><div class="table-wrap"><table aria-label="Additional 4-bit Qwen3-8B results"><thead><tr><th scope="col">Allocation</th><th scope="col">Post-selection tuning</th><th scope="col" class="num">PPL ↓</th><th scope="col" class="num">Six-task avg. (%) ↑</th></tr></thead><tbody><tr class=""><td>Uniform 4-bit</td><td>None</td><td class="num">11.17</td><td class="num">71.16</td></tr><tr class="ours"><td>I2LP, 4-bit budget</td><td>None</td><td class="num">10.42</td><td class="num">72.28</td></tr><tr class="paired-start"><td>Uniform 4-bit</td><td>RMSNorm only</td><td class="num">9.91</td><td class="num">73.59</td></tr><tr class="ours"><td>I2LP, 4-bit budget</td><td>RMSNorm only</td><td class="num">9.90</td><td class="num">73.29</td></tr></tbody></table></div><p class="table-note">The selected layer set is the same as in the main symmetric-quantization experiment. After RMSNorm tuning, I2LP has slightly lower perplexity but also a slightly lower six-task average than uniform quantization.</p><h4 class="table-heading">AWQ integration · approximately 6.95B selected weights</h4><div class="table-wrap"><table aria-label="Additional AWQ-based Qwen3-8B results for a different selected layer set"><thead><tr><th scope="col">AWQ scale granularity</th><th scope="col">Allocation</th><th scope="col" class="num">PPL ↓</th><th scope="col" class="num">Six-task avg. (%) ↑</th></tr></thead><tbody><tr class=""><td>Per-channel</td><td>Uniform 3-bit</td><td class="num">15.01</td><td class="num">62.48</td></tr><tr class="ours"><td>Per-channel</td><td>I2LP</td><td class="num">13.95</td><td class="num">62.40</td></tr><tr class="paired-start"><td>Per-group</td><td>Uniform 3-bit</td><td class="num">11.27</td><td class="num">71.12</td></tr><tr class="ours"><td>Per-group</td><td>I2LP</td><td class="num">11.17</td><td class="num">70.78</td></tr></tbody></table></div><p class="table-note">This experiment quantizes a different layer set. Within each AWQ scale-granularity setting, perplexity improves while the six-task average decreases slightly. Improvements depend on the pipeline, budget, and evaluation metric.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="abstract-title"><div class="wrap abstract-grid"><div><div class="section-index">04 / Research overview</div><h2 id="abstract-title">Why iterative<br>bit selection?</h2></div><div><p>Mixed-precision quantization assigns different bit-widths across a network to improve the accuracy–efficiency trade-off. Searching this combinatorial space directly is expensive, so many methods optimize an additive surrogate constructed from layer-wise scores.</p><p>I2LP addresses the mismatch between that surrogate and the evaluated task loss. Even directly measured single-layer changes can misrank joint updates when they are added together. I2LP therefore controls how many layers may change at each refinement step, re-estimates the surrogate around the current reference, and evaluates complete candidate configurations before accepting an update.</p><p>The framework supports both PTQ and QAT pipelines. Its reconstruction-aware variant, recI2LP, incorporates reconstruction into the layer-wise evaluations. Experiments span CNNs, Vision Transformers, DETR, DINOv3, and selected-weight quantization of Qwen3-8B.</p></div></div></section>
+
+  <section id="citation" class="section citation-section" aria-labelledby="citation-title"><div class="wrap">
+    <div class="citation-heading"><div><div class="section-index">05 / Citation &amp; resources</div><h2 id="citation-title">Build on I2LP.</h2><p>If you use this work, please cite the paper.</p></div><button class="button copy" id="copy-citation" type="button">Copy BibTeX</button></div>
+    <pre class="citation-code"><code id="bibtex-code">@inproceedings{gongyo2026i2lp,
+  title     = {Iterative ILP with Update-Size Control for Reducing
+               Surrogate--Task Mismatch in Bit-Width Selection},
+  author    = {Gongyo, Shinya and Ogasawara, Ryosuke and Moe, Tatsuya
+               and Mori, Masafumi and Sekikawa, Yusuke and Ambai, Mitsuru},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2026}
+}</code></pre>
+    <div class="citation-links"><a href="citation.bib" id="download-citation" download="i2lp.bib">Download citation.bib</a></div>
+    <div class="resources" id="resources"><div><h3>Paper &amp; implementation</h3><p id="release-message">The paper link and implementation will be added upon release. Code, experiment configurations, and reproduction instructions will be maintained together with this project page.</p></div><span class="release-state">RELEASE FORTHCOMING</span></div>
+  </div></section>
+</main>
+<footer class="footer"><div class="wrap"><span><strong>DENSO IT LAB</strong> · Compression Research</span><span>I2LP · NeurIPS 2026 · <a class="back-top" href="#top">Back to top ↑</a></span></div></footer>
+<dialog class="lightbox" aria-label="Enlarged paper figure"><button class="lightbox-close" type="button" aria-label="Close enlarged figure">Close ×</button><img alt=""></dialog>
+<div class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
