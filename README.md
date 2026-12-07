@@ -6,7 +6,7 @@ Shinya Gongyo<sup>1</sup>, Ryosuke Ogasawara<sup>1</sup>, Tatsuya Moe<sup>1</sup
 
 <sup>1</sup> DENSO IT Laboratory · <sup>2</sup> DENSO Corporation
 
-[Project Page](PROJECT_PAGE_URL) | [Paper](PAPER_URL)
+[Project Page](https://densoitlab.github.io/I2LP/) | [Paper](https://openreview.net/pdf?id=X9Qr7zejV9)
 
 ## Overview
 
