@@ -6,19 +6,25 @@ Shinya Gongyo<sup>1</sup>, Ryosuke Ogasawara<sup>1</sup>, Tatsuya Moe<sup>1</sup
 
 <sup>1</sup> DENSO IT Laboratory · <sup>2</sup> DENSO Corporation
 
-I2LP iteratively refines mixed-precision bit allocations by generating update-size-constrained ILP candidates and accepting improvements evaluated with the network-level task loss. The reconstruction-aware variant, recI2LP, incorporates reconstruction into bit selection.
+[Project Page](PROJECT_PAGE_URL) | [Paper](PAPER_URL)
 
-## Availability
+## Overview
 
-This repository currently contains the project page in `docs/`. Implementation, experiment configurations, and reproduction instructions will be added here when released.
+**Surrogate optimum ≠ task optimum.**
 
-## Project page
+Optimizing a layer-wise additive surrogate does not necessarily lead to an optimal bit allocation for the network-level task.
 
-The page uses plain HTML, CSS, and JavaScript with local assets. No build or external dependencies are required. Configure GitHub Pages to publish `main` → `/docs`.
+I2LP addresses this mismatch by controlling the number of layers whose bit-widths can change in each ILP update. It iteratively generates candidates with different update sizes and selects improvements based on the actual network-level task loss.
 
-See `SETUP_ja.md` for setup and editing instructions. Source and metadata review notes are in `SOURCE_NOTES.md`.
+The reconstruction-aware variant, recI2LP, further integrates reconstruction into the bit selection process.
+
+## Code Availability
+
+The project page is now available. The implementation, experiment configurations, and reproduction instructions will be added to this repository when released.
 
 ## Citation
+
+If you find our work useful, please consider citing:
 
 ```bibtex
 @inproceedings{gongyo2026i2lp,
@@ -33,4 +39,4 @@ See `SETUP_ja.md` for setup and editing instructions. Source and metadata review
 
 ## License
 
-The license for the implementation will be specified before its release.
+The license for the implementation will be specified upon release.
