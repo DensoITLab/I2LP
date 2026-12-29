@@ -882,6 +882,8 @@ class Trainer:
                 self.track_loss =  avg_meter.state_dict["total_loss"]
                 self.track_acc = avg_meter.state_dict["top1_acc"]
                 logger.info(f'info track loss{self.track_loss}')
+        # The last pass always uses hard rounding.
+        return avg_meter.state_dict["top1_acc"]
 
     def _init_search_scales(self, data, *, per_candidate=False):
         """Initialize scales for a single bit candidate or a proposed allocation."""
@@ -1023,6 +1025,8 @@ class Trainer:
         best_combination = {}
         best_ratio = None
 
+        eval_during_search = cfg.bitselection.eval_during_search
+        selected_top1 = None
         timer = train_utils.BitSelectionTimer(cfg.device)
         for epoch in range(cfg.bitselection.max_epochs_for_bit_selection):
             for i, (block_name, block_module) in enumerate(self.target_blocks_in_bit_selection.items()):
@@ -1099,7 +1103,7 @@ class Trainer:
                     f'ratio={ratio}, best_{selection_value_label}={best_selection_value}'
                 )
                 logger.info(f'combination={combination}, resource={resource}, resource_constraint={resource_constraint}')
-                if not cfg.bitselection.skip_test_eval_after_bit_selection:
+                if eval_during_search and not cfg.bitselection.skip_test_eval_after_bit_selection:
                     with timer.exclude_evaluation():
                         self.evaluate_both_modes("test", "after bit selection", track_loss=False)
 
@@ -1152,8 +1156,9 @@ class Trainer:
             self.evaluate_both_modes(train_mode, f"after {epoch}-th bit selection", track_loss=True)
             logger.info(f'ILP_loss:{best_ILP_loss}, new_total_loss: {self.track_loss},  original_total_loss:{self.original_total_loss}')
             logger.info(f'ratio of loss increase after bit selection: {_loss_change_ratio(best_ILP_loss, self.track_loss - self.original_total_loss)}')
-            with timer.exclude_evaluation():
-                self.evaluate_both_modes("test", "after bit selection", track_loss=False)
+            if eval_during_search:
+                with timer.exclude_evaluation():
+                    selected_top1 = self.evaluate_both_modes("test", "after bit selection", track_loss=False)
 
         timer.log(logger)
         final_selection_value_label = 'val_loss'
@@ -1162,6 +1167,12 @@ class Trainer:
         logger.info(f'selected_bitset = {best_combination.values()}, selected_combination={best_combination}')
         logger.info(f'best_combination_list: {best_combination_list}')
         combination_list = best_combination_list
+
+        # Table 4 uses the retained model before cached scales are reapplied.
+        # Reuse the last accepted update's score if it was already measured.
+        if selected_top1 is None:
+            selected_top1 = self.evaluate_both_modes("test", "after bit selection", track_loss=False)
+        logger.info("Selected allocation: test_top1=%.6f", selected_top1)
 
         bit_opt.change_bitsets_in_target_blocks(self.target_blocks_in_bit_selection, combination_list, cfg)
         bit_opt.rescale_stepsize_in_target_blocks(self.target_blocks_in_bit_selection, self.scale_bias_dict, cfg)

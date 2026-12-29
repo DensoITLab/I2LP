@@ -19,7 +19,7 @@ Set `IMAGENET_ROOT` and follow the setup instructions in each linked directory. 
 | 1(b), MobileNetV2 | Dynamic-fine | I2LP after final scale initialization, recI2LP after final reconstruction |
 | 1(c), RepQViT+ | Dynamic-rough | After applying the selected bits |
 | 2, AdaLog | Static | After final mixed-bit AdaLog calibration |
-| 4, DINOv3 | Dynamic-rough | Immediately after the last accepted allocation |
+| 4, DINOv3 | Dynamic-rough | `Selected allocation: test_top1` before reapplying scales |
 
 For Tables 1(a) and 1(b), MiB denotes model size and G BOPs denotes billions of bit operations. The tables give the actual costs of the selected allocations. The preset names describe the budgets.
 

@@ -40,8 +40,11 @@ def exercise(size, output):
 
     images = torch.randn(2, 3, 64, 64)
     data = [(images, torch.tensor([40, 22]))]
-    for mode in ("probe", "u6", "i2lp"):
+    reference = None
+    for mode, diagnostics in (("probe", False), ("u6", False), ("i2lp", False), ("i2lp", True)):
         args = launch.command(f"dinov3-{size}-{mode}", output, output, checkpoint)
+        if diagnostics:
+            args.extend(["bitselection.eval_during_search", "True"])
         opts = main.engine.default_args().parse_args(args[6:])
         cfg = main.configs.get_config().clone()
         main.configs.parse_yaml(cfg, opts.config_files)
@@ -96,17 +99,27 @@ def exercise(size, output):
                         unittest.TestCase().assertLogs("I2LP.trainer") as logs:
                     trainer.run_bit_selection(first_time=True)
                 assert calls.call_count == 2
-                # The accepted update is always evaluated. Huge+ skips both
-                # candidate tests and the test after reapplying the assignment.
+                # Compare the retained model before cached scales are reapplied.
                 passes = [msg.split(" @ ")[1].split()[0] for msg in logs.output
                           if "test after bit selection @ " in msg]
                 labels = ["soft", "hard"] if size in ("small", "large") else ["hard"]
-                assert passes == labels * (1 if size == "huge-plus" else 4), passes
+                checks = 1 if size == "huge-plus" else (4 if diagnostics else 2)
+                assert passes == labels * checks, passes
                 timing = [msg for msg in logs.output if "Bit selection timing:" in msg]
                 assert len(timing) == 1
                 # One call covers both soft and hard modes. Post-search tests are outside the timer.
-                expected_calls = 1 if size == "huge-plus" else 3
+                expected_calls = (1 if size == "huge-plus" else 3) if diagnostics else 0
                 assert timing[0].endswith(f"val_test_calls={expected_calls}"), timing
+                before, after = "\n".join(logs.output).split(timing[0])
+                assert before.count("test after bit selection @ hard mode") == expected_calls
+                retained = after.split("Reset init_state")[0]
+                assert retained.count("test after bit selection @ hard mode") == int(not diagnostics)
+                assert retained.count("Selected allocation: test_top1=") == 1
+                result = (accepted[0][2], retained.split("test_top1=")[1].split()[0])
+                if diagnostics:
+                    assert result == reference, (result, reference)
+                else:
+                    reference = result
                 assert any("epoch=1, best_update_size=0" in msg for msg in logs.output)
                 assert any("best_epoch=0," in msg for msg in logs.output)
                 assert any(msg.endswith(f"selected_resource={accepted[0][1]}") for msg in logs.output)
@@ -115,6 +128,7 @@ def exercise(size, output):
                         unittest.TestCase().assertLogs("I2LP.trainer") as logs:
                     trainer.run_bit_selection(first_time=True)
                 assert any("epoch=0, best_update_size=0" in msg for msg in logs.output)
+                assert sum("Selected allocation: test_top1=" in msg for msg in logs.output) == 1
                 assert any(msg.endswith(f"best_epoch=-1, best_val_loss={trainer.original_total_loss}")
                            for msg in logs.output)
                 assert any(msg.endswith(f"selected_resource={accepted[0][1]}") for msg in logs.output)

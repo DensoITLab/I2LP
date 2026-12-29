@@ -82,6 +82,7 @@ class TestPresets(unittest.TestCase):
                     self.assertEqual(cfg.path.save_path, str(output))
                     search = cfg.bitselection
                     self.assertEqual(search.max_epochs_for_bit_selection, 10)
+                    self.assertFalse(search.eval_during_search)
                     self.assertEqual(search.scale_bias_save_path, str(output / "scale_bias"))
                     self.assertEqual(cfg.dataset.root, str(self.data))
                     resnet = preset.startswith("resnet18")
@@ -152,8 +153,8 @@ class TestPresets(unittest.TestCase):
                             target = ptq_utils.resolve_class(cls, model_name=cfg.model.name)
                             self.assertTrue(any(isinstance(m, target) for m in trainer.net.modules()), cls)
 
-    def projection_search(self, method, bits, iterations):
-        cfg = self.config(method, "resnet18-bops4", "--output-dir", self.work / "search")
+    def projection_search(self, method, bits, iterations, *args):
+        cfg = self.config(method, "resnet18-bops4", "--output-dir", self.work / "search", *args)
         cfg.device, cfg.ddp, cfg.write_log = "cpu", False, False
         cfg.bitselection.max_epochs_for_bit_selection = iterations
         cfg.bitselection.bit_list = bits
@@ -190,14 +191,35 @@ class TestPresets(unittest.TestCase):
         self.assertIn("resource_constraint=868, selected_resource=768", log)
         self.assertIn("selected_combination={'0': 4}", log)
         self.assertIn("test after scale init @ hard mode", log)
+        self.assertIn("val_test_calls=0", log)
         self.assertNotIn("best_epoch=-1, best_loss=inf", log)
         self.assertNotIn("ratio of loss increase after bit selection: nan", log)
 
     @torch.no_grad()
+    @patch("torch.cuda.synchronize", return_value=None)
+    def test_i2lp_eval_during_search(self, _synchronize):
+        for diagnostics in (False, True):
+            extra = ["--eval-during-search"] if diagnostics else []
+            trainer = self.projection_search("i2lp", [4, 8], 1, *extra)
+            with self.assertLogs("I2LP.trainer") as logs:
+                trainer.run_bit_selection()
+            before, after = "\n".join(logs.output).split("Bit selection timing:")
+            # This preset skips candidate checks even with diagnostics enabled.
+            self.assertEqual(before.count("test after bit selection @ hard mode"), int(diagnostics))
+            self.assertIn(f"val_test_calls={int(diagnostics)}", after)
+            self.assertIn("selected_combination={'0': 4}", after)
+            self.assertIn("test after scale init @ hard mode", after)
+
     def test_search_and_final_reconstruction_timing(self):
+        self.check_search_timing("wall_s=8.000000 val_test_s=0.000000 search_s=8.000000 val_test_calls=0")
+        self.check_search_timing("wall_s=21.000000 val_test_s=13.000000 search_s=8.000000 val_test_calls=3",
+                                 "--eval-during-search")
+
+    @torch.no_grad()
+    def check_search_timing(self, expected, *args):
         # One real ILP step. Advance a synthetic clock only in the operations
         # under test so the expected times do not depend on CPU speed.
-        trainer = self.projection_search("reci2lp", [4, 8], 1)
+        trainer = self.projection_search("reci2lp", [4, 8], 1, *args)
         now = 0
 
         def evaluate(split, stage, track_loss=False):
@@ -224,7 +246,8 @@ class TestPresets(unittest.TestCase):
             trainer.run_PTQ()
         log = "\n".join(logs.output)
         # Three train_noaug checks and search reconstruction stay in the loop.
-        self.assertIn("wall_s=21.000000 val_test_s=13.000000 search_s=8.000000 val_test_calls=3", log)
+        self.assertIn(expected, log)
+        self.assertIn("selected_combination={'0': 4}", log)
         self.assertIn("final_qdrop_s=11.000000", log)
 
     def test_unsupported_models(self):

@@ -27,7 +27,10 @@ class BitSelectionTimer:
     def exclude_evaluation(self):
         start = synchronized_time(self.device)
         try:
-            yield
+            # Creating a validation loader iterator consumes a CPU seed. Keep
+            # optional checks from changing later sampling (including QDrop).
+            with torch.random.fork_rng(devices=[]):
+                yield
         finally:
             self.val_test_s += synchronized_time(self.device) - start
             self.val_test_calls += 1

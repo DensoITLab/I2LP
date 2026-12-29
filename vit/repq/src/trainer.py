@@ -404,6 +404,7 @@ class Trainer:
         original_list = [0]*num_total_blocks
 
         best_epoch = -1
+        eval_during_search = cfg.bitselection.eval_during_search
         timer = train_utils.BitSelectionTimer(cfg.device)
         for epoch in range(cfg.bitselection.max_epochs_for_bit_selection):
             for i, (block_name, block_module) in enumerate(self.target_blocks_in_bit_selection.items()):
@@ -466,8 +467,9 @@ class Trainer:
                 ratio = _loss_change_ratio(ILP_loss, total_val_loss - self.original_total_loss)
                 logger.info(f'update_size={update_size}, ILP_loss:{ILP_loss}, new_total_loss(total_val_loss): {total_val_loss},  original_total_loss:{self.original_total_loss},ratio={ratio}, best_loss={best_loss}')
                 logger.info(f'combination={combination}, resource={resource}, resource_constraint={step_resource}')
-                with timer.exclude_evaluation():
-                    self.evaluate_both_modes("test", "after bit selection", track_loss=False)
+                if eval_during_search:
+                    with timer.exclude_evaluation():
+                        self.evaluate_both_modes("test", "after bit selection", track_loss=False)
 
                 if total_val_loss < best_loss - eps:
                     if best_combination_list != combination_list:
@@ -515,8 +517,9 @@ class Trainer:
             self.evaluate_both_modes(train_mode, f"after {epoch}-th bit selection", track_loss=True)
             logger.info(f'ILP_loss:{best_ILP_loss}, new_total_loss: {self.track_loss},  original_total_loss:{self.original_total_loss}')
             logger.info(f'ratio of loss increase after bit selection: {_loss_change_ratio(best_ILP_loss, self.track_loss - self.original_total_loss)}')
-            with timer.exclude_evaluation():
-                self.evaluate_both_modes("test", "after bit selection", track_loss=False)
+            if eval_during_search:
+                with timer.exclude_evaluation():
+                    self.evaluate_both_modes("test", "after bit selection", track_loss=False)
 
         timer.log(logger)
         logger.info(f'best_epoch={best_epoch}, best_loss={best_loss}')

@@ -93,6 +93,8 @@ def main():
                         help="ResNet-18 weights (.safetensors or .pth). Without a local checkpoint, "
                              "use timm resnet18.tv_in1k weights, which differ from the paper's weights.")
     parser.add_argument("--output-dir", type=Path, help="New directory for this run and its calibration cache")
+    parser.add_argument("--eval-during-search", action="store_true",
+                        help="Run the preset's intermediate validation checks during bit selection")
     parser.add_argument("--dry-run", action="store_true", help="Print command without reading data or launching")
     options = parser.parse_args(sys.argv[2:])
     if options.list:
@@ -108,6 +110,8 @@ def main():
     default = ROOT / "runs" / method / options.preset / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     output = (options.output_dir or default).expanduser().resolve()
     cmd = command(method, options.preset, data, checkpoint, output)
+    if options.eval_during_search:
+        cmd.extend(["bitselection.eval_during_search", "True"])
     if options.dry_run:
         print(shlex.join(cmd))
         return

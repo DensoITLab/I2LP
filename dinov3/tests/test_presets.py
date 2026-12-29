@@ -50,11 +50,12 @@ def check_commands(commands):
         assert bs.model_name == name and bs.resource_method == "BOPs" and bs.resource_bit == 6
         assert bs.bit_list == [2, 4, 6, 8] and bs.init_bit == 8
         assert bs.update_scale and bs.fix_last_layer_in_bit_selection and not bs.fix_first_layer_in_bit_selection
-        # H+ skips intermediate candidates but still tests each accepted update.
+        # With diagnostics enabled, Huge+ skips candidate tests.
         assert cfg.eval.run_soft_pass == (model in ("small", "large"))
         assert bs.skip_test_eval_after_bit_selection == (model == "huge-plus")
         assert bs.stepsize_init_num_batches_mode == ("half" if model == "huge-plus" else "same")
         if mode == "i2lp":
+            assert not bs.eval_during_search
             assert bs.max_epochs_for_bit_selection == 10
             candidate_cap, allocation_cap = {
                 "small": (1024, 32), "base": (32, 32), "large": (1024, 32), "huge-plus": (16, 16),
@@ -112,6 +113,13 @@ class TestDinoPresets(unittest.TestCase):
                 self.assertFalse(out.exists())
                 commands.append((model, mode, cmd))
         check_commands(commands)
+
+    def test_eval_during_search(self):
+        cmd = shlex.split(self.cli("dinov3-base-i2lp", "--checkpoint", self.weights,
+                                   "--eval-during-search", "--dry-run"))
+        self.assertEqual(cmd[cmd.index("bitselection.eval_during_search") + 1], "True")
+        for mode in ("probe", "u6"):
+            self.assertIn("I2LP only", self.cli(f"dinov3-base-{mode}", "--eval-during-search", success=False))
 
     def test_invalid_inputs(self):
         self.assertIn("--checkpoint", self.cli("dinov3-base-u6", success=False))

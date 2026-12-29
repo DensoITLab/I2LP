@@ -86,9 +86,9 @@ During I2LP search, Small and Large use all cached calibration batches for each 
 
 Each run saves its effective configuration and `console0.log` in the output directory. Small and Large run two evaluation passes labeled `soft` and `hard`. Both use the same LSQ rounding. Base and Huge+ run only the `hard` pass.
 
-For U6, read `test after initialization @ hard mode`. For I2LP, find the last accepted update with a positive `best_update_size`. Read the following `test after bit selection @ hard mode` line. The trainer also evaluates after reapplying or reinitializing scales. Record these stages separately. The final `selected_resource` reports the cost of the retained assignment in BOPs. Divide by 10¹² to get T BOPs.
+For U6, read `test after initialization @ hard mode`. For I2LP, read `Selected allocation: test_top1` for the hard-mode accuracy before scales are reapplied or reinitialized. By default, the trainer measures this score just after the search timer stops. The final `selected_resource` reports the cost of the retained assignment in BOPs. Divide by 10¹² to get T BOPs.
 
-Use validation accuracy over all 50,000 images. The `train_noaug` accuracy is measured on the calibration subset. Huge+ skips some intermediate candidate evaluations and retains the evaluation after each accepted update.
+Use validation accuracy over all 50,000 images. The `train_noaug` accuracy covers the calibration subset. With `--eval-during-search`, I2LP evaluates accepted updates and reuses the last accepted score. Small, Base and Large also evaluate individual candidates. If no update is accepted, the trainer evaluates the initial allocation after the loop.
 
 ## Table 4 reference results
 

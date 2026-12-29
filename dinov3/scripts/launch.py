@@ -68,6 +68,8 @@ def main():
                         help="ImageNet-1K root with train/ and val/")
     parser.add_argument("--checkpoint", type=Path, help="Full backbone and head weights (.pth or .safetensors) for U6 and I2LP")
     parser.add_argument("--output-dir", type=Path, help="New directory for logs, results and calibration files")
+    parser.add_argument("--eval-during-search", action="store_true",
+                        help="Run the preset's intermediate validation checks during I2LP bit selection")
     parser.add_argument("--dry-run", action="store_true", help="Show the command without writing files")
     args = parser.parse_args()
     if args.list:
@@ -76,6 +78,8 @@ def main():
     if not args.preset:
         parser.error("Select a preset or pass --list.")
     _, mode = PRESETS[args.preset]
+    if args.eval_during_search and mode != "i2lp":
+        parser.error("--eval-during-search applies to I2LP only.")
     if mode == "probe" and args.checkpoint:
         parser.error("The probe preset starts from pretrained timm weights. Omit --checkpoint.")
     if mode != "probe" and not args.checkpoint:
@@ -85,6 +89,8 @@ def main():
     default = ROOT / "runs" / args.preset / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     output = (args.output_dir or default).expanduser().resolve()
     cmd = command(args.preset, data, output, checkpoint)
+    if args.eval_during_search:
+        cmd.extend(["bitselection.eval_during_search", "True"])
     if args.dry_run:
         print(shlex.join(cmd))
         return 0

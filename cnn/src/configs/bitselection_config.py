@@ -19,6 +19,7 @@ _bitselection_cfg.local_size_radius: int = 1 # local search size radius
 _bitselection_cfg.max_epochs_for_bit_selection: int = 10
 _bitselection_cfg.max_epochs_for_scale_init: int = 10 # max epochs for scale initialization after bitselection
 _bitselection_cfg.check_train_loss: bool = False # select bitset by best train_check loss
+_bitselection_cfg.eval_during_search: bool = False
 _bitselection_cfg.skip_eval_test_each_sweep: bool = False
 _bitselection_cfg.update_scale: bool = False # update scale in bitselection
 _bitselection_cfg.subsequent_update: bool = False # subsequent update scale in bitselection

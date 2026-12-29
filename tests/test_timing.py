@@ -12,6 +12,16 @@ from vit.repq.src.utils import train_utils as repq
 
 
 class TestBitSelectionTimer(unittest.TestCase):
+    def test_evaluation_preserves_search_rng(self):
+        for utils in (cnn, dinov3, adalog, repq):
+            with self.subTest(module=utils.__name__), torch.random.fork_rng(devices=[]):
+                timer = utils.BitSelectionTimer("cpu")
+                loader = torch.utils.data.DataLoader([0], shuffle=False)
+                before = torch.get_rng_state()
+                with timer.exclude_evaluation():
+                    next(iter(loader))
+                self.assertTrue(torch.equal(before, torch.get_rng_state()))
+
     def test_multiple_evaluations(self):
         for utils in (cnn, dinov3, adalog, repq):
             with self.subTest(module=utils.__name__), patch.object(

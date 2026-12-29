@@ -46,6 +46,8 @@ def main():
     parser.add_argument("--data-root", type=Path, default=os.getenv("IMAGENET_ROOT", ROOT / "data/imagenet"),
                         help="ImageNet-1K root containing train/ and val/")
     parser.add_argument("--output-dir", type=Path, help="New directory for the run and its calibration cache")
+    parser.add_argument("--eval-during-search", action="store_true",
+                        help="Run intermediate validation checks during bit selection")
     parser.add_argument("--dry-run", action="store_true", help="Print the command without starting a run")
     args = parser.parse_args()
     if args.list:
@@ -57,6 +59,8 @@ def main():
     default = ROOT / "runs/i2lp" / args.preset / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     output = (args.output_dir or default).expanduser().resolve()
     cmd = command(args.preset, data, output)
+    if args.eval_during_search:
+        cmd.extend(["bitselection.eval_during_search", "True"])
     if args.dry_run:
         print(shlex.join(cmd))
         return

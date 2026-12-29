@@ -16,6 +16,7 @@ _bitselection_cfg.search_method = 'global'
 _bitselection_cfg.sweep_list_first_epoch = []
 _bitselection_cfg.sweep_list = [2, 4, 8, 16, 32]
 _bitselection_cfg.max_epochs_for_bit_selection = 10
+_bitselection_cfg.eval_during_search = False
 _bitselection_cfg.eps = 0
 _bitselection_cfg.epsilon = 0.0
 _bitselection_cfg.var_w = True

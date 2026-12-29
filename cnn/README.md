@@ -93,7 +93,8 @@ All presets use seed 1 and 1,024 calibration examples in 32 batches of 32. The s
 
 The following settings vary by preset.
 
-- ResNet-18 I2LP 4-bit sets `model.init_num` to 50 to match the reference configuration. One pass through the calibration set limits initialization to 32 batches. The search computes the loss for each candidate and runs ImageNet validation after each accepted allocation. It skips validation of individual candidates.
+- The search always computes candidate losses on calibration data. Add `--eval-during-search` to log intermediate ImageNet accuracy. ResNet-18 I2LP 4-bit then validates only accepted allocations. Other presets also validate individual candidates, and recI2LP checks accuracy before reconstruction.
+- ResNet-18 I2LP 4-bit sets `model.init_num` to 50 to match the reference configuration. One pass through the calibration set limits initialization to 32 batches.
 - This preset requests `joint_output_mse`. In this implementation the final linear layer falls back to input MSE and initializes its activation scale once per calibration batch. See [Table 1(a)](../RESULTS.md#table-1a--resnet-18) for the difference from the archived implementation.
 - All seven recI2LP presets use 1,000 QDrop steps per block during search and 20,000 for final reconstruction. In the first iteration, the search estimates individual layer loss changes without reconstruction. It evaluates each complete candidate allocation after reconstruction in every iteration, including the first.
 - MobileNet-V2 has separate limits of 12,582,912 bits and 10,905,192 bits for the two memory presets.

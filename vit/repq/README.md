@@ -39,7 +39,9 @@ These bit widths define the BOPs budget. The search starts at 8 bits and can cho
 
 The launcher combines the ImageNet and model YAML files with the shared settings in [src/configs](src/configs) and the budget selected in [scripts/launch.py](scripts/launch.py). Use `--dry-run` to inspect the exact command for a preset.
 
-The launcher creates a fresh directory under `runs/i2lp/<preset>/`. You can pass `--output-dir` with a new path outside ImageNet. The directory contains the effective YAML, `console0.log` and the calibration cache in `scale_bias/`. For the reported Top-1 accuracy use the **last** `test after bit selection @ hard mode` after `selected_combination`. The corresponding BOPs are logged as `selected_resource`. Divide by 1,000,000,000 to obtain GBOPs.
+The launcher creates a fresh directory under `runs/i2lp/<preset>/`. You can pass `--output-dir` with a new path outside ImageNet. The directory contains the effective YAML, `console0.log` and the calibration cache in `scale_bias/`.
+
+Add `--eval-during-search` to log ImageNet accuracy for candidates and accepted updates. For the reported Top-1 accuracy use the **last** `test after bit selection @ hard mode` after `selected_combination`. The corresponding BOPs are logged as `selected_resource`. Divide by 1,000,000,000 to obtain GBOPs.
 
 ## Table 1(c) reference results
 

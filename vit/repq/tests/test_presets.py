@@ -89,6 +89,7 @@ class TestPresets(unittest.TestCase):
                                       cfg.model.init_num), (1, 1024, 32, 32))
                     search, q = cfg.bitselection, cfg.quant
                     self.assertEqual(search.max_epochs_for_bit_selection, 10)
+                    self.assertFalse(search.eval_during_search)
                     self.assertTrue(search.RepQ_opt and search.update_scale and search.var_x and search.var_w)
                     self.assertEqual(search.scale_bias_save_path, str(output / "scale_bias"))
                     self.assertEqual(search.model_name, cfg.model.name)
@@ -152,11 +153,15 @@ class TestPresets(unittest.TestCase):
         self.assertTrue(blocks["patch_embed.proj"].first_layer)
         self.assertFalse(blocks["head"].first_layer)
 
-    @torch.no_grad()
     @patch("torch.cuda.synchronize", return_value=None)
     def test_search_and_final_evaluation(self, _synchronize):
+        self.check_search(0)
+        self.check_search(3, "--eval-during-search")
+
+    @torch.no_grad()
+    def check_search(self, expected_calls, *args):
         # A single projection keeps calibration and the real ILP small enough for CPU.
-        cfg = self.config("deit-tiny-bops4", "--output-dir", self.work / "search")
+        cfg = self.config("deit-tiny-bops4", "--output-dir", self.work / "search", *args)
         cfg.device, cfg.ddp = "cpu", False
         cfg.bitselection.bit_list = [4, 8]
         cfg.bitselection.bit_list_for_last_layer = [4, 8]
@@ -187,7 +192,9 @@ class TestPresets(unittest.TestCase):
         log = "\n".join(logs.output)
         self.assertIn("No update in bit selection at epoch 1", log)
         self.assertEqual(log.count("Bit selection timing:"), 1)
-        self.assertIn("val_test_calls=3", log)
+        self.assertIn(f"val_test_calls={expected_calls}", log)
+        self.assertEqual(log.split("Bit selection timing:")[0].count("test after bit selection @ hard mode"),
+                         expected_calls)
         self.assertLess(log.index("Bit selection timing:"), log.index("selected_resource="))
         self.assertIn("selected_resource=768", log)
         self.assertIn("test after bit selection @ hard mode", log.split("selected_resource=768")[-1])
