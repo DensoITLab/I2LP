@@ -19,19 +19,15 @@ This repository includes 35 ImageNet-1K post-training quantization settings. Eac
 | Tables 1(a) and 1(b) | [CNN with I2LP and recI2LP](cnn/README.md) | 10 | [ResNet-18 TV-like checkpoint or timm weights](cnn/README.md#resnet-18-tv-like-weights), MobileNetV2 from timm |
 | Table 1(c) | [DeiT with RepQViT+](vit/repq/README.md) | 15 | Pretrained timm models |
 | Table 2 | [DeiT with AdaLog](vit/adalog/README.md) | 6 | Pretrained timm models |
-| Table 4 | [DINOv3 linear probes](dinov3/README.md) | 4 | [Pretrained backbone and trained linear classifier](dinov3/README.md#prepare-the-backbone) |
+| Table 4 | [DINOv3 linear probes](dinov3/README.md) | 4 | [timm backbone](dinov3/README.md#prepare-the-backbone) and [locally trained classifier](dinov3/README.md#train-the-linear-probe) |
 
-The paper also reports DETR, quantization-aware training and Qwen3-8B experiments. These are outside the scope of the initial code release.
-
-**ResNet-18 weights.** All five Table 1(a) presets use the paper's TV-like checkpoint when available locally. This checkpoint is currently unavailable for public download. Without it, the launchers automatically load `resnet18.tv_in1k` from timm, downloading it if needed. A warning in the terminal and `console0.log` explains that these initial weights differ from the paper's. The selected bit widths and accuracy may change.
-
-For Table 4, use the supplied probe training presets to build the full DINOv3 checkpoints from the linked timm backbones. Obtain [ImageNet-1K](https://www.image-net.org/download.php) separately.
+**ResNet-18.** Without the paper's TV-like checkpoint, the launchers automatically load `resnet18.tv_in1k` from timm and warn that the initial weights differ.
 
 All 35 presets allow up to 10 bit-selection iterations, including the first pass. The search stops early when no candidate improves the selection loss.
 
 ## Quick start with DeiT-T
 
-Start at the repository root in a fresh Python 3.9 environment on Linux. This example uses the CUDA 12.4 builds of PyTorch and torchvision. Use a separate Python 3.13 environment for DINOv3.
+Start at the repository root in a fresh Python 3.9 environment on Linux. This example uses the CUDA 12.4 builds of PyTorch and torchvision.
 
 ```bash
 cd vit/adalog
@@ -41,7 +37,7 @@ OMP_NUM_THREADS=1 python3 -B -m unittest discover -s tests -v
 bash scripts/run_i2lp.bash deit-tiny-pair --dry-run
 ```
 
-The tests and dry run work offline after installation. The full experiment needs one CUDA GPU, access to the pretrained model and ImageNet-1K. Supply the dataset separately with matching class folders under `train/` and `val/`.
+The tests and dry run work offline after installation. The full experiment needs one CUDA GPU, access to the pretrained model and [ImageNet-1K](https://www.image-net.org/download.php). Supply the dataset separately with matching class folders under `train/` and `val/`.
 
 ```bash
 export IMAGENET_ROOT=/path/to/imagenet

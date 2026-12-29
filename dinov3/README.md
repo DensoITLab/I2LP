@@ -6,7 +6,7 @@ Each model supports linear probe training, uniform 6-bit quantization (U6) and I
 
 ## Setup
 
-Run these commands from `dinov3/`. The offline checks used Linux, Python 3.13.2 and the versions in [requirements.txt](requirements.txt). Install the matching CUDA builds of PyTorch and torchvision for GPU runs.
+Run these commands from `dinov3/`. The [pinned dependencies](requirements.txt) require at least Python 3.11. We tested them in a separate environment on Linux with Python 3.13.2. Install the matching CUDA builds of PyTorch and torchvision for GPU runs.
 
 ```bash
 python3 -m pip install -r requirements.txt
@@ -16,7 +16,7 @@ bash scripts/run_i2lp.bash --list
 
 The offline tests check all 12 launch configurations. For each model size, they train and reload a probe on two synthetic images, then exercise U6 and I2LP on a one-block backbone. This CPU check uses random weights and a short search. ImageNet accuracy requires the full models and dataset.
 
-Prepare [ImageNet-1K](https://www.image-net.org/download.php) with class folders under `train/` and `val/`. The dataset, DINOv3 weights and trained probes are separate inputs.
+Prepare [ImageNet-1K](https://www.image-net.org/download.php) with class folders under `train/` and `val/`. The repository includes [training presets](#train-the-linear-probe) for all four models. Trained classifier weights are not included.
 
 ## Prepare the backbone
 
