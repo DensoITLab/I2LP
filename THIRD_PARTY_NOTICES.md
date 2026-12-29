@@ -1,19 +1,11 @@
 # Third-party notices
 
-The [project license](LICENSE) describes the terms for Denso IT Laboratory, Inc.'s
-own contributions. Third-party material remains subject to the terms of its
-respective copyright holders.
+This repository includes code adapted from the following projects.
 
 ## torchvision
 
-The image preprocessing code uses the torchvision classification references
-[presets.py](https://github.com/pytorch/vision/blob/main/references/classification/presets.py)
-and [transforms.py](https://github.com/pytorch/vision/blob/main/references/classification/transforms.py).
-
-- `src/datasets/transform_utils.py` under `cnn/`, `vit/repq/`, `vit/adalog/` and `dinov3/`
-- `src/datasets/transforms.py` under `cnn/` and `dinov3/`
-
-[Upstream license](https://github.com/pytorch/vision/blob/main/LICENSE)
+Image preprocessing utilities adapted from
+[torchvision](https://github.com/pytorch/vision).
 
 ```text
 BSD 3-Clause License
@@ -49,11 +41,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## BRECQ
 
-The batch normalization folding code in `src/utils/ptq_utils.py` under `cnn/`,
-`vit/repq/` and `vit/adalog/` comes from [BRECQ](https://github.com/yhhhli/BRECQ).
-The CNN implementation also adapts BRECQ's input and output hooks.
-
-[Upstream license](https://github.com/yhhhli/BRECQ/blob/main/LICENSE)
+Batch normalization folding and reconstruction utilities
+adapted from [BRECQ](https://github.com/yhhhli/BRECQ).
 
 ```text
 MIT License
