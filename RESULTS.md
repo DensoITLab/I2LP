@@ -13,6 +13,8 @@ The ResNet-18 I2LP 4-bit BOPs rerun used the updated distillation loss, checkpoi
 
 Set `IMAGENET_ROOT` and follow the setup instructions in each linked directory. Use `bash scripts/run_i2lp.bash PRESET` for I2LP or `bash scripts/run_reci2lp.bash PRESET` for recI2LP. Replace `PRESET` with the name in the table. Read the indicated validation measurement from `console0.log`.
 
+All 35 search presets use seed 1 and `deterministic=False`. DINOv3 probe training uses `deterministic=True`.
+
 | Table | Calibration during bit selection | Hard-mode validation score |
 |---|---|---|
 | 1(a), ResNet-18 | Dynamic-rough for I2LP at both BOPs budgets, dynamic-fine for recI2LP | I2LP after final scale initialization, recI2LP after final reconstruction |

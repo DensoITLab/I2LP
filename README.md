@@ -48,15 +48,11 @@ Choose a new output directory for each run. Read the final `test after AdaLog gl
 
 ## Reproducing the results
 
-Use [RESULTS.md](RESULTS.md) to find your preset's calibration mode and the validation score to read from `console0.log`.
-
-All searches use seed 1 and `deterministic=False`. DINOv3 probe training uses `deterministic=True`. Accuracy can vary with the checkpoint, calibration cache, GPU and solver.
-
-Run `python3 -B -m unittest discover -s tests -v` in an implementation directory for its CPU tests or at the repository root for shared tests.
+See [RESULTS.md](RESULTS.md) for reference results, calibration modes and evaluation procedures.
 
 ### Bit selection time
 
-The last line of `console0.log` reports `Bit selection time` in seconds (`search_s`). It excludes validation, testing and final QDrop. Intermediate evaluations are off by default. Enable them with `--eval-during-search` for CNN, RepQViT+ or DINOv3.
+The last line of `console0.log` reports `Bit selection time` in seconds. It excludes validation, testing and final QDrop. Intermediate evaluations are disabled by default.
 
 ## Citation
 
