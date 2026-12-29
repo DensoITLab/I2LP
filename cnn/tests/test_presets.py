@@ -242,10 +242,11 @@ class TestPresets(unittest.TestCase):
              patch.object(trainer, "recon_model_in_bit_selection", during_search), \
              patch.object(trainer, "recon_model", after_search), \
              self.assertLogs("I2LP.trainer") as logs:
-            trainer.run_bit_selection()
+            search_s = trainer.run_bit_selection()
             trainer.run_PTQ()
         log = "\n".join(logs.output)
         # Three train_noaug checks and search reconstruction stay in the loop.
+        self.assertEqual(search_s, 8)
         self.assertIn(expected, log)
         self.assertIn("selected_combination={'0': 4}", log)
         self.assertIn("final_qdrop_s=11.000000", log)

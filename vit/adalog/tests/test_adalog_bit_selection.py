@@ -122,7 +122,8 @@ class AdaLogBitSelectionTest(unittest.TestCase):
              patch.object(trainer, "evaluate_both_modes") as evaluate, \
              patch.object(train_utils, "perf_counter", side_effect=times), \
              self.assertLogs("I2LP.trainer") as logs:
-            trainer.run_adalog_global_bit_selection()
+            search_s = trainer.run_adalog_global_bit_selection()
+        self.assertEqual(search_s, 12)
         rebuild.assert_called_once()
         self.assertEqual(evaluate.call_count, 2)
         self.assertEqual(trainer.adalog_selected_allocation, [4] * len(self.targets))

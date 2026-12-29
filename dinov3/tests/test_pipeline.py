@@ -97,7 +97,7 @@ def exercise(size, output):
 
                 with patch.object(solver, "mip_update_blocks", side_effect=repeat_assignment) as calls, \
                         unittest.TestCase().assertLogs("I2LP.trainer") as logs:
-                    trainer.run_bit_selection(first_time=True)
+                    search_s = trainer.run_bit_selection(first_time=True)
                 assert calls.call_count == 2
                 # Compare the retained model before cached scales are reapplied.
                 passes = [msg.split(" @ ")[1].split()[0] for msg in logs.output
@@ -107,6 +107,7 @@ def exercise(size, output):
                 assert passes == labels * checks, passes
                 timing = [msg for msg in logs.output if "Bit selection timing:" in msg]
                 assert len(timing) == 1
+                assert f"search_s={search_s:.6f} " in timing[0]
                 # One call covers both soft and hard modes. Post-search tests are outside the timer.
                 expected_calls = (1 if size == "huge-plus" else 3) if diagnostics else 0
                 assert timing[0].endswith(f"val_test_calls={expected_calls}"), timing

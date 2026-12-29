@@ -44,10 +44,12 @@ class BitSelectionTimer:
 
     def log(self, logger):
         wall_s = synchronized_time(self.device) - self.started
+        search_s = wall_s - self.val_test_s
         logger.info(
             "Bit selection timing: wall_s=%.6f val_test_s=%.6f search_s=%.6f val_test_calls=%d",
-            wall_s, self.val_test_s, wall_s - self.val_test_s, self.val_test_calls,
+            wall_s, self.val_test_s, search_s, self.val_test_calls,
         )
+        return search_s
 
 
 def load_ckp(checkpoint_fpath, model, optimizer = None, scheduler = None):

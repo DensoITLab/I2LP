@@ -1304,7 +1304,7 @@ class Trainer:
                 with timer.exclude_evaluation():
                     self.evaluate_both_modes("test", "after bit selection", track_loss=False)
 
-        timer.log(logger)
+        search_s = timer.log(logger)
         logger.info(f'best_epoch={best_epoch}, best_loss={best_loss}')
         logger.info(f'resource_constraint={resource_constraint}, selected_resource={best_resource}')
         logger.info(f'selected_bitset = {best_combination.values()}, selected_combination={best_combination}')
@@ -1328,6 +1328,7 @@ class Trainer:
         self.evaluate_both_modes("test", "after scale init")
 
         logger.info('implemented bit selection')
+        return search_s
 
     def run_PTQ(self, mode='normal', niter=100, Qdrop_prob=1.0):
         cfg = self.cfg

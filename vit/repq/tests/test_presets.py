@@ -186,12 +186,13 @@ class TestPresets(unittest.TestCase):
         trainer.layers_info_dict = {"0": {"macs": 8 * 6}}
         trainer.make_total_resource_constraint()
         with self.assertLogs("I2LP.trainer") as logs:
-            trainer.run_bit_selection()
+            search_s = trainer.run_bit_selection()
         self.assertEqual(trainer.net[0].x_num_bits, 4)
         self.assertEqual(trainer.net[0].w_num_bits, 4)
         log = "\n".join(logs.output)
         self.assertIn("No update in bit selection at epoch 1", log)
         self.assertEqual(log.count("Bit selection timing:"), 1)
+        self.assertIn(f"search_s={search_s:.6f} ", log)
         self.assertIn(f"val_test_calls={expected_calls}", log)
         self.assertEqual(log.split("Bit selection timing:")[0].count("test after bit selection @ hard mode"),
                          expected_calls)

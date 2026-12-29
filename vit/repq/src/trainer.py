@@ -521,7 +521,7 @@ class Trainer:
                 with timer.exclude_evaluation():
                     self.evaluate_both_modes("test", "after bit selection", track_loss=False)
 
-        timer.log(logger)
+        search_s = timer.log(logger)
         logger.info(f'best_epoch={best_epoch}, best_loss={best_loss}')
         logger.info(f'resource_constraint={resource_constraint}, selected_resource={best_resource}')
         logger.info(f'selected_bitset = {best_combination.values()}, selected_combination={best_combination}')
@@ -534,6 +534,7 @@ class Trainer:
         self.evaluate_both_modes("test", "after bit selection", track_loss=False)
 
         logger.info('implemented bit selection')
+        return search_s
 
     def setup_scale_bias_dict(self):
         cfg = self.cfg

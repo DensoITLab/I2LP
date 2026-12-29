@@ -44,9 +44,11 @@ if __name__ == '__main__':
     trainer.setup_dataloader()
     trainer.setup_adalog_candidate_banks()
     trainer.initialize()
-    trainer.run_adalog_global_bit_selection()
+    search_s = trainer.run_adalog_global_bit_selection()
 
     if cfg.ddp:
         ddp_utils.cleanup_process_group()
 
     logger.info('finished')
+    if search_s is not None:
+        logger.info("Bit selection time: %.6f s", search_s)

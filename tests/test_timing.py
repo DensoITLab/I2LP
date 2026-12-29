@@ -33,7 +33,8 @@ class TestBitSelectionTimer(unittest.TestCase):
                 with timer.exclude_evaluation():
                     pass
                 with self.assertLogs("timing") as logs:
-                    timer.log(logging.getLogger("timing"))
+                    search_s = timer.log(logging.getLogger("timing"))
+                self.assertEqual(search_s, 8)
                 self.assertIn("wall_s=15.000000 val_test_s=7.000000 search_s=8.000000 "
                               "val_test_calls=2", logs.output[0])
                 sync.assert_not_called()
@@ -47,7 +48,7 @@ class TestBitSelectionTimer(unittest.TestCase):
             ), patch.object(torch.cuda, "synchronize", side_effect=events.append):
                 timer = utils.BitSelectionTimer(device)
                 logger = Mock()
-                timer.log(logger)
+                self.assertEqual(timer.log(logger), 2)
                 self.assertEqual(logger.info.call_args.args[1:], (2, 0, 2, 0))
                 self.assertEqual(events, [device, "clock"] * 2)
                 events.clear()

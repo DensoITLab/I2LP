@@ -44,9 +44,11 @@ if __name__ == '__main__':
     trainer.setup_dataloader()
     trainer.setup_scale_bias_dict()
     trainer.initialize()
-    trainer.run_bit_selection()
+    search_s = trainer.run_bit_selection()
 
     if cfg.ddp:
         ddp_utils.cleanup_process_group()
 
     logger.info('finished')
+    if search_s is not None:
+        logger.info("Bit selection time: %.6f s", search_s)

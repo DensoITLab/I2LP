@@ -1160,7 +1160,7 @@ class Trainer:
                 with timer.exclude_evaluation():
                     selected_top1 = self.evaluate_both_modes("test", "after bit selection", track_loss=False)
 
-        timer.log(logger)
+        search_s = timer.log(logger)
         final_selection_value_label = 'val_loss'
         logger.info(f'best_epoch={best_epoch}, best_{final_selection_value_label}={best_selection_value}')
         logger.info(f'resource_constraint={resource_constraint}, selected_resource={best_resource}')
@@ -1192,6 +1192,7 @@ class Trainer:
         self.evaluate_both_modes("test", "after scale init")
 
         logger.info('implemented bit selection')
+        return search_s
 
 
     def switching_bitselection_mode(self, mode: bool, module=None, subsequent_mode=False):

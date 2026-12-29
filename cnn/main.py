@@ -49,6 +49,7 @@ if __name__ == '__main__':
     logger.info(cfg)
 
     trainer = Trainer(cfg, local_rank, global_rank, QUANTIZER_REGISTRY, INITIALISER_REGISTRY)
+    search_s = None
     if cfg.only_eval_FP32:
         trainer.run_test_fp32()
     else:
@@ -65,7 +66,7 @@ if __name__ == '__main__':
                 if cfg.pre_experiment:
                     trainer.run_pre_experiment_for_bit_selection()
                 else:
-                    trainer.run_bit_selection(first_time=True)
+                    search_s = trainer.run_bit_selection(first_time=True)
                     trainer.switching_soft_mode(True)
             if cfg.reconstruction:
                 trainer.multi_run_PTQ(mode='normal')
@@ -76,3 +77,5 @@ if __name__ == '__main__':
         ddp_utils.cleanup_process_group()
 
     logger.info('finished')
+    if search_s is not None:
+        logger.info("Bit selection time: %.6f s", search_s)

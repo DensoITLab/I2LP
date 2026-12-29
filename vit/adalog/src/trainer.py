@@ -889,7 +889,7 @@ class Trainer:
                 current_allocation,
             )
 
-        timer.log(logger)
+        search_s = timer.log(logger)
         self.adalog_selected_allocation = list(current_allocation)
         self.adalog_selected_combination = {
             target.key: bit
@@ -918,6 +918,7 @@ class Trainer:
             "after AdaLog global bit selection",
             track_loss=False,
         )
+        return search_s
 
     def setup_adalog_candidate_banks(self):
         """Calibrate and save one layer-wise candidate bank per uniform bit."""

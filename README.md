@@ -56,11 +56,7 @@ Run `python3 -B -m unittest discover -s tests -v` in an implementation directory
 
 ### Bit selection time
 
-Read `search_s` in seconds from the `Bit selection timing` line in `console0.log`. By default, all 35 presets skip validation and test passes inside the search loop, so `search_s` equals `wall_s`.
-
-The timer covers the first iteration through the last check for improvement, with CUDA synchronization at both boundaries. It includes calibration, candidate losses, ILP solving, scale updates and reconstruction within the loop. Setup and final evaluation are outside the timer. CNN runs report final QDrop separately as `final_qdrop_s`.
-
-For intermediate accuracy logs, add `--eval-during-search` to a CNN, RepQViT+ or DINOv3 search command. In this mode, `search_s = wall_s - val_test_s`. Each validation or test call counts once in `val_test_calls`, even if it runs both soft and hard passes. AdaLog has no intermediate accuracy checks.
+The last line of `console0.log` reports `Bit selection time` in seconds (`search_s`). It excludes validation, testing and final QDrop. Intermediate evaluations are off by default. Enable them with `--eval-during-search` for CNN, RepQViT+ or DINOv3.
 
 ## Citation
 

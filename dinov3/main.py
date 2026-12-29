@@ -49,6 +49,7 @@ if __name__ == '__main__':
 
     trainer = Trainer(cfg, local_rank, global_rank, QUANTIZER_REGISTRY, INITIALISER_REGISTRY)
     trainer.setup_dataloader()
+    search_s = None
     if cfg.fp32_head.enabled:
         trainer.run_train_fp32_head_only()
     else:
@@ -57,7 +58,9 @@ if __name__ == '__main__':
         trainer.initialize()
         if cfg.bit_selection:
             trainer.switching_bitselection_mode(True)
-            trainer.run_bit_selection(first_time=True)
+            search_s = trainer.run_bit_selection(first_time=True)
 
     ddp_utils.cleanup_process_group()
     logger.info('finished')
+    if search_s is not None:
+        logger.info("Bit selection time: %.6f s", search_s)
