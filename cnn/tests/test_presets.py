@@ -12,6 +12,8 @@ import torch
 
 CNN = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CNN))
+from main import warn_if_timm_resnet
+from scripts import launch
 from src import Q, configs, create_model, get_initializer, get_quantizer
 from src.trainer import Trainer
 from src.utils import engine, load_model_state, module_utils, ptq_utils, train_utils
@@ -58,6 +60,9 @@ class TestPresets(unittest.TestCase):
 
     def config(self, method, preset, *args):
         command = shlex.split(self.launch(method, preset, "--dry-run", *args))
+        return self.parse_command(command)
+
+    def parse_command(self, command):
         self.assertEqual(command[1:6], ["-m", "torch.distributed.run", "--standalone",
                                         "--nproc_per_node=1", str(CNN / "main.py")])
         parsed = engine.default_args().parse_args(command[6:])
@@ -228,6 +233,42 @@ class TestPresets(unittest.TestCase):
         with self.assertRaises(ValueError):
             create_model("resnet18.tv_in1k", "cifar10", pretrained=False)
 
+    def test_resnet_weight_sources(self):
+        default = self.work / "resnet18_tv_like.safetensors"
+        with patch.object(launch, "DEFAULT_CHECKPOINT", default), patch.dict(os.environ):
+            os.environ.pop("RESNET18_CHECKPOINT", None)
+            self.assertIsNone(launch.resnet_checkpoint(None))
+            default.touch()
+            self.assertEqual(launch.resnet_checkpoint(None), default)
+            os.environ["RESNET18_CHECKPOINT"] = str(self.checkpoint)
+            self.assertEqual(launch.resnet_checkpoint(None), self.checkpoint)
+            self.assertEqual(launch.resnet_checkpoint(default), default)
+
+    def test_resnet_timm_fallback(self):
+        for method, presets in EXPECTED.items():
+            for preset in presets:
+                if not preset.startswith("resnet18"):
+                    continue
+                with self.subTest(method=method, preset=preset):
+                    command = launch.command(method, preset, self.data, None, self.work / "run")
+                    model = self.parse_command(command).model
+                    self.assertEqual(model.name, "resnet18.tv_in1k")
+                    self.assertTrue(model.pre_trained)
+                    self.assertIsNone(model.init_from)
+                    self.assertIsNone(model.init_format)
+                    with self.assertLogs("I2LP", level="WARNING") as logs:
+                        warn_if_timm_resnet(model)
+                    self.assertEqual(len(logs.output), 1)
+                    self.assertIn("resnet18.tv_in1k", logs.output[0])
+                    self.assertIn("initial weights differ", logs.output[0])
+                    self.assertIn("paper", logs.output[0])
+
+    def test_no_fallback_warning_for_local_weights_or_mobilenet(self):
+        with patch("main.logger.warning") as warning:
+            for preset in ("resnet18-bops4", "mobilenetv2-bops4"):
+                warn_if_timm_resnet(self.config("i2lp", preset).model)
+            warning.assert_not_called()
+
     def test_weights_only_checkpoint(self):
         cfg = self.config("reci2lp", "resnet18-bops4", "--checkpoint", "weights.safetensors")
         self.assertEqual(cfg.model.init_format, "safetensors")
@@ -249,6 +290,9 @@ class TestPresets(unittest.TestCase):
         for split in ("train", "val"):
             (self.data / split).mkdir(parents=True)
         self.launch("i2lp", "resnet18-bops6", error="Missing ResNet-18 weights")
+        self.checkpoint.touch()
+        self.launch("reci2lp", "resnet18-mp4", "--checkpoint", "missing.safetensors",
+                    error="Missing ResNet-18 weights")
         self.launch("i2lp", "mobilenetv2-bops4", "--output-dir", self.data / "new",
                     error="outside ImageNet")
         self.launch("i2lp", "mobilenetv2-bops4", "--output-dir", self.work,

@@ -14,6 +14,14 @@ from src import QUANTIZER_REGISTRY, INITIALISER_REGISTRY
 from src import configs
 
 
+def warn_if_timm_resnet(model):
+    if model.name == "resnet18.tv_in1k" and model.pre_trained and model.init_from is None:
+        logger.warning(
+            "Using timm pretrained weights for resnet18.tv_in1k. These initial weights differ "
+            "from the TV-like checkpoint used in the paper. Selected bit widths and accuracy may differ."
+        )
+
+
 if __name__ == '__main__':
     args = engine.default_args().parse_args()
     cfg = configs.get_config()
@@ -34,6 +42,7 @@ if __name__ == '__main__':
     global_rank, local_rank = ddp_utils.setup_ddp() if cfg.ddp else 0
 
     engine.setup_logger(cfg.path.save_path, global_rank)
+    warn_if_timm_resnet(cfg.model)
     engine.set_seed(cfg.seed, cfg.deterministic)
 
     logger.info("config:")

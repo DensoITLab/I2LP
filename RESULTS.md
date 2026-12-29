@@ -25,7 +25,7 @@ For Tables 1(a) and 1(b), MiB denotes model size and G BOPs denotes billions of 
 
 ## Table 1(a) — ResNet-18
 
-Run from [`cnn/`](cnn/README.md).
+Run from [`cnn/`](cnn/README.md). The paper and the reruns below used the [TV-like checkpoint](cnn/README.md#resnet-18-tv-like-weights). If it is absent, the launchers use timm's `resnet18.tv_in1k` weights. This changes the starting point and may affect the selected bit widths and accuracy.
 
 | Method | Preset | Paper Top-1 | GPU rerun Top-1 | Paper cost | Rerun cost |
 |---|---|---:|---:|---:|---:|

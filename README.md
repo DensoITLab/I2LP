@@ -16,14 +16,16 @@ This repository includes 35 ImageNet-1K post-training quantization settings. Eac
 
 | Paper | Implementation | Settings | Weights |
 |---|---|---:|---|
-| Tables 1(a) and 1(b) | [CNN with I2LP and recI2LP](cnn/README.md) | 10 | [ResNet-18 TV-like checkpoint](cnn/README.md#resnet-18-tv-like-weights) or MobileNetV2 from timm |
+| Tables 1(a) and 1(b) | [CNN with I2LP and recI2LP](cnn/README.md) | 10 | [ResNet-18 TV-like checkpoint or timm weights](cnn/README.md#resnet-18-tv-like-weights), MobileNetV2 from timm |
 | Table 1(c) | [DeiT with RepQViT+](vit/repq/README.md) | 15 | Pretrained timm models |
 | Table 2 | [DeiT with AdaLog](vit/adalog/README.md) | 6 | Pretrained timm models |
 | Table 4 | [DINOv3 linear probes](dinov3/README.md) | 4 | [Pretrained backbone and trained linear classifier](dinov3/README.md#prepare-the-backbone) |
 
 The paper also reports DETR, quantization-aware training and Qwen3-8B experiments. These are outside the scope of the initial code release.
 
-**Checkpoint availability.** The five ResNet-18 presets in Table 1(a) require a separately trained TV-like checkpoint to match the paper's starting weights. This checkpoint is currently unavailable for public download. For Table 4, use the supplied probe training presets to build the full DINOv3 checkpoints from the linked timm backbones. Obtain [ImageNet-1K](https://www.image-net.org/download.php) separately.
+**ResNet-18 weights.** All five Table 1(a) presets use the paper's TV-like checkpoint when available locally. This checkpoint is currently unavailable for public download. Without it, the launchers automatically load `resnet18.tv_in1k` from timm, downloading it if needed. A warning in the terminal and `console0.log` explains that these initial weights differ from the paper's. The selected bit widths and accuracy may change.
+
+For Table 4, use the supplied probe training presets to build the full DINOv3 checkpoints from the linked timm backbones. Obtain [ImageNet-1K](https://www.image-net.org/download.php) separately.
 
 All 35 presets allow up to 10 bit-selection iterations, including the first pass. The search stops early when no candidate improves the selection loss.
 

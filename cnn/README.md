@@ -20,11 +20,15 @@ The CPU tests build both models with random weights, check all ten presets and v
 
 - Supply ImageNet-1K with one directory per class under both `train/` and `val/`. The default root is `data/imagenet`.
 - MobileNetV2 uses pretrained `mobilenetv2_100.ra_in1k` weights from timm. The first run may download them. For offline runs, populate the model cache first.
-- ResNet-18 uses the `resnet18.tv_in1k` architecture with a separate **TV-like checkpoint**. All five ResNet-18 presets load the full model from this file. They skip the timm weight download.
+- ResNet-18 uses the paper's TV-like checkpoint when available locally. Otherwise, timm automatically loads its pretrained `resnet18.tv_in1k` weights.
 
 ### ResNet-18 TV-like weights
 
-The reference checkpoint for Table 1(a) is currently unavailable for public download. We trained the ResNet-18 model from scratch on ImageNet-1K. The name `resnet18.tv_in1k` selects the architecture. Loading the default pretrained weights for that timm model would change the starting point for all five experiments.
+We trained the ResNet-18 model for Table 1(a) from scratch on ImageNet-1K. The reference checkpoint is currently unavailable for public download. Both launchers use the following order for all five ResNet-18 presets.
+
+1. Use `--checkpoint` if supplied. Otherwise, use `RESNET18_CHECKPOINT` if set. An invalid explicit path stops the run.
+2. If neither is set, look for `model_zoo/res18_tv_like/resnet18_tv_like.safetensors` under `cnn/`. A local checkpoint skips the timm download.
+3. If the default file is absent, load pretrained `resnet18.tv_in1k` weights from the timm cache or download them automatically. **These initial weights differ from the paper's.** The launcher logs a warning in the terminal and `console0.log`. The selected bit widths and accuracy may change.
 
 If you have a copy of the reference `resnet18_tv_like.safetensors`, verify its SHA-256 before running. The file contains 122 model tensors and is 46,807,448 bytes.
 
@@ -33,9 +37,7 @@ export RESNET18_CHECKPOINT=/path/to/resnet18_tv_like.safetensors
 echo "6a0d2172de4cb58b0fec7986d1ff3539e6e237d3ee88412197775c38b7a4f024  $RESNET18_CHECKPOINT" | sha256sum -c -
 ```
 
-The launcher checks `--checkpoint` first, then `RESNET18_CHECKPOINT`, then `model_zoo/res18_tv_like/resnet18_tv_like.safetensors` relative to `cnn/`. The digest above applies only to the reference safetensors file.
-
-For experiments with your own weights, pass a compatible full state dictionary in a `.safetensors` file or a trusted PyTorch checkpoint, optionally nested under `state_dict`. The loader checks keys and shapes. A compatible model can give different results from Table 1(a). The MobileNetV2 experiments in Table 1(b) run independently of this checkpoint.
+The digest applies only to the reference safetensors file. To use your own weights, pass a compatible full state dictionary in a `.safetensors` file or a trusted PyTorch checkpoint, optionally nested under `state_dict`. The loader checks keys and shapes. Custom weights can give different results from Table 1(a).
 
 ## Run an experiment
 
@@ -47,7 +49,7 @@ bash scripts/run_i2lp.bash mobilenetv2-bops4 --dry-run
 bash scripts/run_i2lp.bash mobilenetv2-bops4
 ```
 
-With the ResNet-18 checkpoint configured above, run either of these examples.
+The same ResNet-18 commands work with either weight source. In the dry run, `model.init_from` shows the local path or `None` with `model.pre_trained True` for timm.
 
 ```bash
 bash scripts/run_i2lp.bash resnet18-bops6 --dry-run

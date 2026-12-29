@@ -333,7 +333,7 @@ html{scroll-padding-top:24px}
   <div>
     <h3>Code and checkpoints</h3>
     <p>The <a data-resource="code" href="https://github.com/DensoITLab/I2LP">GitHub repository</a> includes 35 ImageNet-1K post-training quantization settings. These cover ResNet-18 and MobileNet-V2 (10), DeiT with RepQViT+ (15) or AdaLog (6), and DINOv3 linear probes (4).</p>
-    <p>The five ResNet-18 settings in Table 1(a) use a TV-like checkpoint that is currently unavailable for public download. For DINOv3, train the linear probe using the supplied presets.</p>
+    <p>The five ResNet-18 settings in Table 1(a) use a TV-like checkpoint that is currently unavailable for public download. Without it, the launchers automatically load <code>resnet18.tv_in1k</code> from timm and warn that the initial weights differ from the paper’s. For DINOv3, train the linear probe using the supplied presets.</p>
     <p>The <a data-resource="paper" href="https://openreview.net/pdf?id=X9Qr7zejV9">paper</a> also reports DETR, quantization-aware training and Qwen3-8B experiments. These are outside the scope of the initial code release.</p>
   </div>
   <a class="button primary" href="https://github.com/DensoITLab/I2LP#quick-start-with-deit-t">Quick start →</a>

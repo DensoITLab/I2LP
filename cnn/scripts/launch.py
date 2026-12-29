@@ -7,6 +7,7 @@ import sys
 from datetime import datetime
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CHECKPOINT = ROOT / "model_zoo/res18_tv_like/resnet18_tv_like.safetensors"
 RESNET = "resnet18_tv_like"
 MOBILE = "mobilenetv2_100.ra"
 PRESETS = {
@@ -25,6 +26,16 @@ PRESETS = {
         "mobilenetv2-mp8-1.3": (MOBILE, "Memory/w4_x8"),
     },
 }
+
+
+def resnet_checkpoint(override):
+    """Use timm only when no path was requested and the default file is absent."""
+    path = override or os.getenv("RESNET18_CHECKPOINT")
+    if path:
+        return Path(path).expanduser().resolve()
+    if DEFAULT_CHECKPOINT.exists() or DEFAULT_CHECKPOINT.is_symlink():
+        return DEFAULT_CHECKPOINT.resolve()
+    return None
 
 
 def command(method, preset, data, checkpoint, output):
@@ -55,7 +66,10 @@ def command(method, preset, data, checkpoint, output):
         "path.save_path", str(output),
         "bitselection.scale_bias_save_path", str(output / "scale_bias"),
     ]
-    if model == RESNET:
+    if model == RESNET and checkpoint is None:
+        # The ResNet-18 experiment YAMLs specify a local checkpoint by default.
+        options.extend(["model.pre_trained", "True", "model.init_from", "None", "model.init_format", "None"])
+    elif model == RESNET:
         fmt = "safetensors" if checkpoint.suffix.lower() == ".safetensors" else "pth"
         options.extend(["model.init_from", str(checkpoint), "model.init_format", fmt])
     return [
@@ -75,7 +89,9 @@ def main():
     parser.add_argument("--list", action="store_true", help="List available Table 1 experiments")
     parser.add_argument("--data-root", type=Path, default=os.getenv("IMAGENET_ROOT", ROOT / "data/imagenet"),
                         help="ImageNet directory containing train/ and val/")
-    parser.add_argument("--checkpoint", type=Path, help="ResNet-18 TV-like weights (.safetensors or .pth)")
+    parser.add_argument("--checkpoint", type=Path,
+                        help="ResNet-18 weights (.safetensors or .pth). Without a local checkpoint, "
+                             "use timm resnet18.tv_in1k weights, which differ from the paper's weights.")
     parser.add_argument("--output-dir", type=Path, help="New directory for this run and its calibration cache")
     parser.add_argument("--dry-run", action="store_true", help="Print command without reading data or launching")
     options = parser.parse_args(sys.argv[2:])
@@ -88,8 +104,7 @@ def main():
     if model != RESNET and options.checkpoint is not None:
         parser.error("--checkpoint applies to ResNet-18 only.")
     data = options.data_root.expanduser().resolve()
-    checkpoint = options.checkpoint or Path(os.getenv("RESNET18_CHECKPOINT", ROOT / "model_zoo/res18_tv_like/resnet18_tv_like.safetensors"))
-    checkpoint = checkpoint.expanduser().resolve()
+    checkpoint = resnet_checkpoint(options.checkpoint) if model == RESNET else None
     default = ROOT / "runs" / method / options.preset / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     output = (options.output_dir or default).expanduser().resolve()
     cmd = command(method, options.preset, data, checkpoint, output)
@@ -99,8 +114,8 @@ def main():
     for split in ("train", "val"):
         if not (data / split).is_dir():
             parser.error(f"Missing ImageNet directory {data / split}. Set --data-root.")
-    if model == RESNET and not checkpoint.is_file():
-        parser.error(f"Missing ResNet-18 weights {checkpoint}. Set --checkpoint.")
+    if checkpoint is not None and not checkpoint.is_file():
+        parser.error(f"Missing ResNet-18 weights {checkpoint}. Check --checkpoint or RESNET18_CHECKPOINT.")
     if output == data or data in output.parents:
         parser.error("Choose an output directory outside ImageNet.")
     try:
