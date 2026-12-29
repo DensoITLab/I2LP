@@ -1,0 +1,52 @@
+_BASE_: ./bit_selection_MSEinit.yaml
+
+eval:
+  run_soft_pass: True
+  protocol: classification
+  train_split: train_noaug_full
+  test_split: test
+  max_train_batches: -1
+  max_test_batches: -1
+  debug_compare_only: false
+
+model:
+  name: vit_small_patch16_dinov3.lvd1689m_linear_probe
+  pre_trained: False
+  init_format: pth
+  init_from: log/imagenet/fp32_head/vit_small_patch16_dinov3.lvd1689m_linear_probe/freeze_backbone/SGD_lr0.02_wd0.0_ep10/train_to_test/linear_probe_best.pth
+  bn_foldings: False
+  ln_foldings: False
+  feature_extraction: False
+  specific_layer: (('head',),)
+  specific_module: QLinear
+
+quant:
+  first_w_bits: 6
+  first_x_bits: 6
+  last_w_bits: 32
+  last_x_bits: 32
+  specific_w_num_bits: 32
+  specific_x_num_bits: 32
+  specific_w_quantizer: null
+  specific_x_quantizer: null
+  specific_w_initializer: null
+  specific_x_initializer: null
+  specific_w_bias: False
+  specific_x_bias: False
+  specific_w_qmode: layer_wise
+  specific_x_qmode: layer_wise
+
+criterion:
+  task_loss: KDLoss
+
+bitselection:
+  use_calib_size_for_candidates: True
+  model_name: vit_small_patch16_dinov3.lvd1689m_linear_probe
+  selection_metric: loss
+  w_fix_first_last_layer: False
+  x_fix_first_last_layer: False
+  fix_first_layer_in_bit_selection: False
+  fix_last_layer_in_bit_selection: True
+  first_layer_resource_bit: 6
+  last_layer_resource_bit: 6
+  bit_list: [2, 4, 6, 8]

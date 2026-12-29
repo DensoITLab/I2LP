@@ -1,0 +1,4 @@
+_BASE_: ./Qdrop_front_seq_hard_dev_recloss_opt_bs_sequence.yaml
+
+bitselection:
+  resource_constraint: 10905192  # Original 1.3 MiB budget, in bits

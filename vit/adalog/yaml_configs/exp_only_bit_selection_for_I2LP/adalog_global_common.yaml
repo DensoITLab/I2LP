@@ -1,0 +1,111 @@
+# Shared AdaLog mixed-precision settings. Model, resource constraint, budget,
+# and Attention grouping are selected by the small child YAML files.
+ddp: True
+seed: 1
+deterministic: False
+verbose: False
+pre_experiment: False
+bit_selection: True
+reconstruction: False
+
+criterion:
+  task_loss: KDLoss
+
+quant:
+  calibration_mode: adalog_raw
+  reparametrization: RepQtrick
+  act_quant_place: front
+
+  weight_norm: null
+  w_qmode: channel_wise
+  x_qmode: layer_wise
+  w_grad_scale_mode: null
+  x_grad_scale_mode: null
+  w_quantizer: LSQ_quantizer
+  x_quantizer: LSQ_quantizer
+  w_initializer: uniMSE_initializer
+  x_initializer: uniMSE_initializer
+  w_initializer_search_mode: rough
+  x_initializer_search_mode: rough
+
+  w_initializer_candidate_selection: output_mse_fpcs
+  x_initializer_candidate_selection: output_mse_fpcs
+  adalog_eq_n: 128
+  adalog_search_rounds: 3
+  adalog_fpcs_steps: 6
+  adalog_fpcs_width: 16
+  adalog_parallel_candidates: 8
+  adalog_calibration_batch_size: 32
+  adalog_post_gelu_base_candidates: 8
+  adalog_post_gelu_scale_candidates: 16
+  adalog_post_gelu_fpcs_width: 32
+
+  attention_qkv_qmode: head_wise
+  softmax_quantizer: PostSoftmaxAdaLog_quantizer
+  softmax_initializer: AdaLogMSE_initializer
+
+  specific_w_qmode: channel_wise
+  specific_w_grad_scale_mode: null
+  specific_x_grad_scale_mode: null
+  specific_w_quantizer: LSQ_quantizer
+  specific_x_quantizer: PostGeluAdaLog_quantizer
+  specific_w_initializer: uniMSE_initializer
+  specific_x_initializer: AdaLogMSE_initializer
+  specific_x_qmode: layer_wise
+
+  w_first_last_qmode: channel_wise
+  w_first_last_grad_scale_mode: null
+  x_first_last_grad_scale_mode: null
+  w_first_last_quantizer: LSQ_quantizer
+  x_first_last_quantizer: LSQ_quantizer
+  w_first_last_initializer: uniMSE_initializer
+  x_first_last_initializer: uniMSE_initializer
+
+  w_bias: True
+  x_bias: True
+  specific_w_bias: True
+  specific_x_bias: False
+  w_first_bias: True
+  x_first_bias: False
+  w_last_bias: True
+  x_last_bias: True
+  x_initializer_act: straight_through
+
+  # Preserve the fixed edge-layer convention of the validated DeiT-S run.
+  first_w_bits: 4
+  first_x_bits: 8
+  last_w_bits: 4
+  last_x_bits: 4
+
+model:
+  bn_foldings: True
+  ln_foldings: False
+  init_format: safetensors
+  # Raw candidate calibration uses one 32-image batch. Selection loss uses
+  # all 1,024 fixed calibration images.
+  init_num: 1
+  specific_layer: (('blocks', '0', 'mlp', 'fc2'), ('blocks', '1', 'mlp', 'fc2'), ('blocks', '2', 'mlp', 'fc2'), ('blocks', '3', 'mlp', 'fc2'), ('blocks', '4', 'mlp', 'fc2'), ('blocks', '5', 'mlp', 'fc2'), ('blocks', '6', 'mlp', 'fc2'), ('blocks', '7', 'mlp', 'fc2'), ('blocks', '8', 'mlp', 'fc2'), ('blocks', '9', 'mlp', 'fc2'), ('blocks', '10', 'mlp', 'fc2'), ('blocks', '11', 'mlp', 'fc2'))
+  specific_module: QLinear
+
+dataset:
+  root: ./data/imagenet
+  calib_size: 1024
+  batch_size: 32
+
+bitselection:
+  strategy: adalog_global
+  scale_bias_save_path: ./scale_bias_files
+
+  var_x: True
+  var_w: True
+  bit_list: [2, 3, 4, 5, 6, 7, 8]
+
+  max_epochs_for_bit_selection: 10
+  sweep_list: [2, 4, 8, 16, 32]
+  eps: 0
+  dataset_augmentation: False
+  update_scale: False
+
+  w_fix_first_last_layer: True
+  x_fix_first_last_layer: True
+  adalog_final_raw_calibration: True

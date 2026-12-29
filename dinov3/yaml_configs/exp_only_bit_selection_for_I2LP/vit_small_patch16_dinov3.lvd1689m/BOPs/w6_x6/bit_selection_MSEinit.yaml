@@ -1,0 +1,59 @@
+_BASE_: ./base.yaml
+
+pre_experiment: False
+reconstruction: False
+
+eval:
+  protocol: knn
+  train_split: train_noaug_full
+  test_split: test
+  max_train_batches: -1
+  max_test_batches: -1
+  ks: [10, 20, 100, 200]
+  debug_compare_only: false
+
+quant:
+  reparametrization: null
+  parm_update: False
+  act_quant_place: front
+  w_quantizer: LSQ_quantizer
+  x_quantizer: LSQ_quantizer
+  softmax_quantizer: LSQ_quantizer
+  softmax_initializer: uniMSE_initializer
+  specific_w_quantizer: LSQ_quantizer
+  specific_x_quantizer: LSQ_quantizer
+  w_first_last_quantizer: LSQ_quantizer
+  x_first_last_quantizer: LSQ_quantizer
+  w_first_last_initializer: uniMSE_initializer
+  x_first_last_initializer: uniMSE_initializer
+  w_bias: True
+  x_bias: True
+  specific_w_bias: True
+  specific_x_bias: True
+  specific_w_initializer: uniMSE_initializer
+  specific_x_initializer: uniMSE_initializer
+  w_first_bias: True
+  x_first_bias: False
+  w_last_bias: True
+  x_last_bias: True
+  x_initializer_act: straight_through
+  w_initializer_search_mode: rough
+  x_initializer_search_mode: rough
+  w_initializer_candidate_selection: joint_output_mse
+  x_initializer_candidate_selection: joint_output_mse
+  first_w_bits: 6
+  first_x_bits: 6
+  last_w_bits: 6
+  last_x_bits: 6
+  log_path: bit_selection
+
+bitselection:
+  update_scale: True
+  target_class_bit_selection: ('QModule', )
+  recloss_opt: False
+  recloss_opt_first_epoch: False
+  subsequent_update: False
+  search_method_first_epoch: global
+  search_method: global
+  max_epochs_for_bit_selection: 10
+  sweep_list: [2, 4, 8, 16, 32]

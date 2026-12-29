@@ -1,0 +1,109 @@
+ddp: True
+verbose: False
+deterministic: False
+write_log: True
+seed: 1
+only_eval_FP32: False
+bit_selection: True
+reconstruction: False
+
+path:
+  train_id: 1
+  save_path: null
+
+optim:
+  nepochs: 1
+  lr: 0.004
+  weight_decay: 0.000025
+  optimizer: SGD
+  different_optimizer_mode: True
+  Qparam_x_optimizer: AdamW
+  Qparam_w_optimizer: AdamW
+  SGD:
+    momentum: 0.9
+    nesterov: True
+
+quant:
+  reparametrization: null
+  parm_update: True
+  weight_norm: null
+  w_num_bits: 6
+  x_num_bits: 6
+  w_initializer: uniMSE_initializer
+  x_initializer: uniMSE_initializer
+  w_first_last_initializer: null
+  x_first_last_initializer: null
+  w_first_last_grad_scale_mode: null
+  x_first_last_grad_scale_mode: null
+  first_x_bits: 6
+  first_w_bits: 6
+  last_x_bits: 6
+  last_w_bits: 6
+  x_initializer_act: straight_through
+  x_first_bias: False
+  w_first_bias: False
+  x_last_bias: False
+  w_last_bias: False
+  w_grad_scale_mode: null
+  x_grad_scale_mode: null
+  x_bias: False
+  w_bias: False
+  w_qmode: channel_wise
+  w_first_last_qmode: channel_wise
+  specific_w_initializer: uniMSE_initializer
+  specific_x_initializer: uniMSE_initializer
+  specific_w_grad_scale_mode: null
+  specific_x_grad_scale_mode: null
+  specific_w_bias: False
+  specific_x_bias: True
+  specific_w_qmode: channel_wise
+  specific_w_num_bits: 6
+  specific_x_num_bits: 6
+
+dataset:
+  root: ./data/imagenet
+  val_ratio: 0.0
+  batch_size: 32
+  augmentation:
+      mixup_alpha: 0.0
+      cutmix_alpha: 0.0
+      random_erase_prob: 0.0
+      ra_magnitude: 9
+
+scheduler:
+  lr_scheduler: null
+  warmup_lr_scheduler: null
+  xlr_scheduler: null
+  warmup_xlr_scheduler: null
+  wlr_scheduler: null
+  warmup_wlr_scheduler: null
+  warmup_epochs: 5
+  LinearLR:
+    start_factor: 0.001
+
+model:
+  init_num: 50
+  bn_foldings: True
+  pre_trained: False
+  init_format: safetensors
+  init_from: ./model_zoo/res18_tv_like/resnet18_tv_like.safetensors
+
+criterion:
+  task_loss: KDLoss
+
+reconst:
+  reconst_loss: LpLoss
+  soft_to_hard_reg: True
+  niter: 20000
+  soft_to_hard_weighting: 0.1
+  soft_to_hard_init_weighting: 0.1
+  specific_reconst_loss: LpLoss
+  LpLoss_specific_last_act: null
+  seq_hard_mode: False
+
+bitselection:
+  resource_bit: 6
+  first_layer_resource_bit: 6
+  last_layer_resource_bit: 6
+  dataset_augmentation: False
+  max_epochs_for_bit_selection: 10

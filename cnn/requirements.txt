@@ -1,0 +1,13 @@
+# Linux / Python 3.9. Install the CUDA builds of torch and torchvision first.
+torch==2.6.0
+torchvision==0.21.0
+timm==1.0.14
+numpy==1.26.3
+fvcore==0.1.5.post20221221
+yacs==0.1.8
+PyYAML==6.0.2
+mip==1.15.0
+tensorboard==2.19.0
+Pillow==11.1.0
+safetensors==0.5.2
+tqdm==4.67.1

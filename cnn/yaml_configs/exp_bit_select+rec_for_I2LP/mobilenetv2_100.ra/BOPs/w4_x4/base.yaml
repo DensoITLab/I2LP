@@ -1,0 +1,114 @@
+ddp: True
+verbose: False
+deterministic: False
+write_log: True
+seed: 1
+only_eval_FP32: False
+bit_selection: True
+reconstruction: True
+
+path:
+  train_id: 1
+  save_path: null
+
+optim:
+  nepochs: 1
+  lr: 0.004
+  weight_decay: 0.000025
+  optimizer: SGD
+  different_optimizer_mode: True
+  Qparam_x_optimizer: AdamW
+  Qparam_w_optimizer: AdamW
+  SGD:
+    momentum: 0.9
+    nesterov: True
+
+quant:
+  reparametrization: null
+  parm_update: True
+  weight_norm: null
+  w_num_bits: 4
+  x_num_bits: 4
+  w_initializer: uniMSE_initializer
+  x_initializer: uniMSE_initializer
+  w_first_last_initializer: null
+  x_first_last_initializer: null
+  w_first_last_grad_scale_mode: null
+  x_first_last_grad_scale_mode: null
+  first_x_bits: 4
+  first_w_bits: 4
+  last_x_bits: 4
+  last_w_bits: 4
+  x_first_bias: False
+  w_first_bias: False
+  x_last_bias: False
+  w_last_bias: False
+  w_grad_scale_mode: null
+  x_grad_scale_mode: null
+  x_bias: False
+  w_bias: False
+  w_qmode: channel_wise
+  w_first_last_qmode: channel_wise
+  x_initializer_act: straight_through
+  specific_w_initializer: uniMSE_initializer
+  specific_x_initializer: uniMSE_initializer
+  specific_w_grad_scale_mode: null
+  specific_x_grad_scale_mode: null
+  specific_w_bias: False
+  specific_x_bias: True
+  specific_w_qmode: channel_wise
+  specific_w_num_bits: 4
+  specific_x_num_bits: 4
+
+dataset:
+  root: ./data/imagenet
+  val_ratio: 0.0
+  batch_size: 32
+  augmentation:
+      mixup_alpha: 0.0
+      cutmix_alpha: 0.0
+      random_erase_prob: 0.0
+      ra_magnitude: 9
+
+scheduler:
+  lr_scheduler: null
+  warmup_lr_scheduler: null
+  xlr_scheduler: null
+  warmup_xlr_scheduler: null
+  wlr_scheduler: null
+  warmup_wlr_scheduler: null
+  warmup_epochs: 5
+  LinearLR:
+    start_factor: 0.001
+
+model:
+  init_num: 50
+  bn_foldings: True
+  pre_trained: True
+  init_format: safetensors
+  specific_module: QConv2d
+  specific_layer:  (('blocks', '1', '0', 'conv_pw'), ('blocks', '1', '1', 'conv_pw'), ('blocks', '2', '0', 'conv_pw'), ('blocks', '2', '1', 'conv_pw'),  ('blocks', '2', '2', 'conv_pw'), ('blocks', '3', '0', 'conv_pw'), ('blocks', '3', '1', 'conv_pw'), ('blocks', '3', '2', 'conv_pw'), ('blocks', '3', '3', 'conv_pw'), ('blocks', '4', '0', 'conv_pw'), ('blocks', '4', '1', 'conv_pw'), ('blocks', '4', '2', 'conv_pw'), ('blocks', '5', '0', 'conv_pw'), ('blocks', '5', '1', 'conv_pw'), ('blocks', '5', '2', 'conv_pw'), ('blocks', '6', '0', 'conv_pw'), 'conv_head' )
+
+bitselection:
+  resource_bit: 4
+  first_layer_resource_bit: 4
+  last_layer_resource_bit: 4
+  init_bit: 8
+  bit_list: [2,3,4,5,6,7,8]
+  max_epochs_for_bit_selection: 10
+  dataset_augmentation: False
+
+criterion:
+  task_loss: KDLoss
+
+reconst:
+  reconst_loss: LpLoss
+  LpLoss_last_act: relu6
+  soft_to_hard_reg: True
+  niter: 20000
+  soft_to_hard_weighting: 0.1
+  soft_to_hard_init_weighting: 0.1
+  specific_layer: ( ('module', 'blocks', '0', '0', 'conv_pw'), ('module', 'blocks', '1', '0', 'conv_pwl'), ('module','blocks', '1', '1', 'conv_pwl'), ('module','blocks', '2', '0', 'conv_pwl'),  ('module','blocks', '2', '1', 'conv_pwl'), ('module','blocks', '2', '2', 'conv_pwl'), ('module','blocks', '3', '0', 'conv_pwl'), ('module','blocks', '3', '1', 'conv_pwl'), ('module','blocks', '3', '2', 'conv_pwl'), ('module','blocks', '3', '3', 'conv_pwl'), ('module','blocks', '4', '0', 'conv_pwl'), ('module','blocks', '4', '1', 'conv_pwl'), ('module','blocks', '4', '2', 'conv_pwl'), ('module','blocks', '5', '0', 'conv_pwl'), ('module','blocks', '5', '1', 'conv_pwl'), ('module','blocks', '5', '2', 'conv_pwl'), ('module','blocks', '6', '0', 'conv_pwl'),('module', 'classifier'))
+  specific_reconst_loss: LpLoss
+  LpLoss_specific_last_act: null
+  seq_hard_mode: False

@@ -1,0 +1,22 @@
+# Local inputs and generated results
+/data
+/model_zoo
+/runs/
+/log/
+/outputs/
+/scale_bias_files/
+*.pth
+*.pth.tar
+*.pt
+*.safetensors
+*.ckpt
+*.pkl
+*.log
+events.out.tfevents.*
+
+# Python and local configuration
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.env

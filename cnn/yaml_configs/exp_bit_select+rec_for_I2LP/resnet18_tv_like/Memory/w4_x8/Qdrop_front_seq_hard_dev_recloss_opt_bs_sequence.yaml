@@ -1,0 +1,63 @@
+_BASE_: ./base.yaml
+
+optim:
+  different_optimizer_mode: True
+  x_Qparam_lr: 0.00004
+  x_Qparam_wd: 0.0
+  w_Qparam_lr: 0.001
+  w_Qparam_wd: 0.0
+
+quant:
+  parm_update: False
+  act_quant_place: front
+  w_quantizer: Adaround_quantizer
+  x_quantizer: LSQ_quantizer
+  specific_w_quantizer: Adaround_quantizer
+  specific_x_quantizer: LSQ_quantizer
+  w_first_last_quantizer: Adaround_quantizer
+  x_first_last_quantizer: LSQ_quantizer
+  w_first_last_initializer: uniMSE_initializer
+  x_first_last_initializer: uniMSE_initializer
+  w_bias: True
+  x_bias: False
+  specific_w_bias: True
+  specific_x_bias: False
+  specific_w_initializer: uniMSE_initializer
+  specific_x_initializer: uniMSE_initializer
+  w_first_bias: True
+  x_first_bias: False
+  w_last_bias: True
+  x_last_bias: False
+  x_initializer_act: straight_through
+  w_initializer_search_mode: fine
+  x_initializer_search_mode: fine
+  log_path: rec_bit_selection_plus_reconstruction
+
+reconst:
+  target_class: ('QModule', 'BasicBlock')
+  Qdrop_prob: 0.5
+
+scheduler:
+  soft_to_hard_scheduler: LinearAnnealing
+  lr_scheduler: null
+  warmup_lr_scheduler: null
+  xlr_scheduler: CosineAnnealingLR
+  warmup_xlr_scheduler: LinearLR
+  wlr_scheduler: null
+  warmup_wlr_scheduler: null
+  warmup_epochs: 5
+
+bitselection:
+  target_class_bit_selection: ('QModule', )
+  recloss_opt: True
+  Qdrop_prob_in_recloss_opt: 0.5
+  niter_in_recloss_opt: 1000
+  recloss_opt_first_epoch: False
+  niter_in_recloss_opt_first_epoch: 200
+  search_method_first_epoch: global
+  max_epochs_for_bit_selection: 10
+  subsequent_update: False
+  subsequent_update_for_rec: True
+
+dataset:
+  batch_size: 1024

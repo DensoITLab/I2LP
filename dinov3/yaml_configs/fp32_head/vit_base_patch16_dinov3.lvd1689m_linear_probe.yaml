@@ -1,0 +1,53 @@
+write_log: True
+verbose: False
+only_eval_FP32: False
+bit_selection: False
+reconstruction: False
+
+fp32_head:
+  enabled: True
+  freeze_backbone: True
+  train_split: train
+  eval_split: test
+  save_prefix: linear_probe
+
+model:
+  name: vit_base_patch16_dinov3.lvd1689m_linear_probe
+  pre_trained: True
+  feature_extraction: False
+  init_format: pth
+
+eval:
+  protocol: classification
+  use_amp: True
+
+criterion:
+  task_loss: CrossEntropyLoss
+
+optim:
+  nepochs: 10
+  optimizer: SGD
+  lr: 0.02
+  weight_decay: 0.0
+  different_optimizer_mode: False
+  SGD:
+    momentum: 0.9
+    nesterov: False
+
+scheduler:
+  lr_scheduler: CosineAnnealingLR
+  warmup_lr_scheduler: null
+
+dataset:
+  name: imagenet
+  root: ./data/imagenet
+  batch_size: 128
+  eval_batch_size: 256
+  calib_size: 0
+  interpolation: bicubic
+  augmentation:
+    mixup_alpha: 0.0
+    cutmix_alpha: 0.0
+    random_erase_prob: 0.0
+    val_crop_size: 0
+    val_resize_size: 256

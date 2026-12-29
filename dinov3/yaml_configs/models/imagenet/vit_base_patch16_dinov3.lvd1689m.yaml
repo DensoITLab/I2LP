@@ -1,0 +1,19 @@
+model:
+  name: vit_base_patch16_dinov3.lvd1689m
+  pre_trained: True
+  feature_extraction: True
+
+eval:
+  protocol: knn
+  ks: [10, 20, 100, 200]
+  temperature: 0.07
+  query_chunk_size: 256
+  train_split: train_noaug_full
+  test_split: test
+
+dataset:
+  name: imagenet
+  interpolation: bicubic
+  augmentation:
+    val_crop_size: 0
+    val_resize_size: 256

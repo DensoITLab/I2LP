@@ -1,0 +1,3 @@
+model:
+  name: mobilenetv2_100.ra_in1k
+  pre_trained: True

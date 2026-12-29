@@ -1,0 +1,7 @@
+model:
+  name: deit_tiny_patch16_224.fb_in1k
+  pre_trained: True
+
+dataset:
+  name: imagenet
+  interpolation: bicubic

@@ -218,3 +218,29 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local experiment inputs and outputs
+.env.*
+!.env.example
+/data
+/model_zoo
+/runs/
+/outputs/
+/logs/
+/checkpoints/
+/scale_bias_files/
+*.pth
+*.pth.tar
+*.pt
+*.ckpt
+*.safetensors
+*.pkl
+events.out.tfevents.*
+
+# Local workspace and batch job files
+/original
+/analysis
+/paper
+*.pbs
+*.o[0-9]*
+*.e[0-9]*

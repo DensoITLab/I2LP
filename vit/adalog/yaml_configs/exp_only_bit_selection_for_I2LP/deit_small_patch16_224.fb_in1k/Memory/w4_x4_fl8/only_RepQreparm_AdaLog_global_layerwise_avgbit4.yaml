@@ -1,0 +1,8 @@
+_BASE_: ../../../adalog_global_common.yaml
+
+bitselection:
+  model_name: deit_small_patch16_224.fb_in1k
+  init_bit: 4
+  resource_method: memory
+  resource_bit: 4
+  adalog_attention_groups: lampq

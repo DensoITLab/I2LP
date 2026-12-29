@@ -1,0 +1,30 @@
+from fvcore.common.config import CfgNode as CN
+
+_bitselection_cfg = CN()
+_bitselection_cfg.model_name = None
+_bitselection_cfg.scale_bias_save_path = None
+_bitselection_cfg.resource_method = 'BOPs'
+_bitselection_cfg.resource_bit = 4
+_bitselection_cfg.first_layer_resource_bit = 8
+_bitselection_cfg.last_layer_resource_bit = 8
+_bitselection_cfg.init_bit = 8
+_bitselection_cfg.bit_list = [2, 3, 4, 5, 6, 7, 8]
+_bitselection_cfg.bit_list_for_last_layer = [2, 3, 4, 5, 6, 7, 8]
+_bitselection_cfg.target_class_bit_selection = ('QModule',)
+_bitselection_cfg.search_method_first_epoch = 'global'
+_bitselection_cfg.search_method = 'global'
+_bitselection_cfg.sweep_list_first_epoch = []
+_bitselection_cfg.sweep_list = [2, 4, 8, 16, 32]
+_bitselection_cfg.max_epochs_for_bit_selection = 10
+_bitselection_cfg.eps = 0
+_bitselection_cfg.epsilon = 0.0
+_bitselection_cfg.var_w = True
+_bitselection_cfg.var_x = True
+_bitselection_cfg.w_fix_first_last_layer = False
+_bitselection_cfg.x_fix_first_last_layer = False
+_bitselection_cfg.dataset_augmentation = False
+_bitselection_cfg.subsequent_update = False
+_bitselection_cfg.RepQ_opt = True
+_bitselection_cfg.update_scale = True
+_bitselection_cfg.recloss_opt = False
+_bitselection_cfg.recloss_opt_first_epoch = False

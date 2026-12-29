@@ -1,23 +1,10 @@
-
 (()=>{
   const config=window.I2LP_CONFIG||{};
-  for(const kind of ['paper','code']){
-    const button=document.querySelector('[data-resource="'+kind+'"]');
-    const url=config[kind+'Url'];
-    if(url && /^https:\/\//i.test(url)){
-      const link=document.createElement('a');
-      link.className=button.className+' primary';
-      link.href=url;link.target='_blank';link.rel='noopener noreferrer';
-      link.innerHTML=button.innerHTML.replace(' · forthcoming','');
-      button.replaceWith(link);
-    }
+  for(const link of document.querySelectorAll('a[data-resource]')){
+    const url=config[link.dataset.resource+'Url'];
+    if(url && /^https:\/\//i.test(url)) link.href=url;
   }
-  if(config.paperUrl&&config.codeUrl){
-    document.querySelector('.availability').hidden=true;
-    document.querySelector('#release-message').textContent='The paper and implementation are available through the links above. The repository includes instructions and experiment configurations.';
-    document.querySelector('.release-state').textContent='AVAILABLE';
-  }
-  if(config.groupUrl&&/^https:\/\//i.test(config.groupUrl)){
+  if(config.groupUrl&&/^https:\/\//i.test(config.groupUrl)&&document.querySelector('.brand')){
     const brand=document.querySelector('.brand');
     const link=document.createElement('a');link.href=config.groupUrl;link.className=brand.className;link.innerHTML=brand.innerHTML;brand.replaceWith(link);
   }
@@ -47,9 +34,6 @@
       notify('BibTeX copied');
     }catch(error){const range=document.createRange();range.selectNodeContents(document.querySelector('#bibtex-code'));window.getSelection().removeAllRanges();window.getSelection().addRange(range);notify('Citation selected. Press Ctrl+C or ⌘C to copy.');}
   });
-  document.querySelector('#download-citation').addEventListener('click',event=>{
-    event.preventDefault();const blob=new Blob([document.querySelector('#bibtex-code').textContent+'\n'],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='i2lp.bib';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  });
   const dialog=document.querySelector('.lightbox');
   document.querySelectorAll('[data-zoom]').forEach(button=>button.addEventListener('click',()=>{
     const source=button.querySelector('img');const image=dialog.querySelector('img');image.src=source.src;image.alt=source.alt;
@@ -57,4 +41,24 @@
   }));
   dialog.querySelector('button').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
+  const apData = {
+    5: {baseline: 1.5, ours: 33.7, baseBops: '3.9040', ourBops: '3.9039'},
+    6: {baseline: 17.0, ours: 38.6, baseBops: '5.6217', ourBops: '5.6215'},
+    8: {baseline: 39.4, ours: 41.4, baseBops: '9.9943', ourBops: '9.9942'}
+  };
+  const budgets = document.querySelectorAll('[data-budget]');
+  const [baseBops, ourBops] = document.querySelectorAll('#chart-context strong');
+  budgets.forEach(button => button.addEventListener('click', () => {
+    const budget = button.dataset.budget;
+    const data = apData[budget];
+    budgets.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    document.querySelector('#baseline-ap').textContent = data.baseline.toFixed(1);
+    document.querySelector('#i2lp-ap').textContent = data.ours.toFixed(1);
+    document.querySelector('#baseline-bar').style.width = (data.baseline / 45 * 100) + '%';
+    document.querySelector('#i2lp-bar').style.width = (data.ours / 45 * 100) + '%';
+    document.querySelector('#chart-gain').textContent = '+' + (data.ours - data.baseline).toFixed(1) + ' AP';
+    baseBops.textContent = data.baseBops;
+    ourBops.textContent = data.ourBops;
+    document.querySelector('#ap-chart').setAttribute('aria-label', 'DETR-R50 COCO AP comparison at a ' + budget + '-bit-equivalent BOPs budget');
+  }));
 })();

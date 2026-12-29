@@ -1,0 +1,6 @@
+**/data/
+**/log/
+**/runs/
+**/scale_bias_files/
+**/model_zoo/
+**/checkpoints/
