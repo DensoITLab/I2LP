@@ -48,11 +48,11 @@ Choose a new output directory for each run. Read the final `test after AdaLog gl
 
 ## Reproducing the results
 
-The [results table](RESULTS.md) compares the paper values with GPU reruns from earlier versions of the code for 11 settings in Tables 1, 2 and 4. It also lists the calibration modes, evaluation stages and [two ResNet-18 reruns for Table 6](RESULTS.md#table-6-after-refactoring). GPU operations, checkpoint versions, calibration caches and solver decisions can affect accuracy even with a fixed seed.
+Use [RESULTS.md](RESULTS.md) to find your preset's calibration mode and the validation score to read from `console0.log`.
 
-All 35 search presets use seed 1 and `deterministic=False`. The DINOv3 linear probe training presets use `deterministic=True`. This option controls cuDNN determinism and benchmarking. It leaves PyTorch's global deterministic-algorithms setting unchanged.
+All searches use seed 1 and `deterministic=False`. DINOv3 probe training uses `deterministic=True`. Accuracy can vary with the checkpoint, calibration cache, GPU and solver.
 
-For CPU checks, run `python3 -B -m unittest discover -s tests -v` in each implementation directory with its dependencies installed. The same command at the repository root runs the shared configuration, MSE calibration, loss, checkpoint and timing tests.
+Run `python3 -B -m unittest discover -s tests -v` in an implementation directory for its CPU tests or at the repository root for shared tests.
 
 ### Bit selection time
 
