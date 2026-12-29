@@ -157,8 +157,7 @@ def _build_uniMSE_candidate_lists(x, quantizer, ddp, bias, dim_list):
             scale_list.append(quantizer.init_scale)
             Qb_list.append(quantizer.init_Qbias)
 
-    for pct, new_min, new_max, scale in _uniform_ranges(x, quantizer, ddp, dim_list, pct_list):
-        logger.info(f"pct: {pct}, scale max: {scale.max()}, scale min: {scale.min()}, new_max: {new_max.max()}, new_min: {new_min.min()}")
+    for _, new_min, new_max, scale in _uniform_ranges(x, quantizer, ddp, dim_list, pct_list):
         if quantizer.Qtype in ["Symmetric", "PerfectSymmetric", "SignMagnitude"]:
             if quantizer.bias:
                 Qb = ((new_max + new_min) / 2 / scale).round() * scale
