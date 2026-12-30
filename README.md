@@ -8,7 +8,7 @@ Shinya Gongyo<sup>1</sup>, Ryosuke Ogasawara<sup>1</sup>, Tatsuya Moe<sup>1</sup
 
 [Project page](https://densoitlab.github.io/I2LP/) · [Paper](https://openreview.net/pdf?id=X9Qr7zejV9) · [Quick start](#quick-start-with-deit-t) · [Results and presets](RESULTS.md) · [Citation](#citation)
 
-I2LP searches for a mixed-precision bit allocation under a compute or memory budget. At each iteration it limits how many layers can change, solves an integer linear program for each update size, and compares the candidates using the network's task loss. The recI2LP variant includes reconstruction in the search.
+I2LP searches for a mixed-precision bit allocation under a compute or memory budget. At each iteration it limits how many layers can change, solves an integer linear program for each update size, and compares the candidates using the network's task loss. The CNN experiments also include recI2LP, which adds reconstruction to the search.
 
 ## Experiment guide
 
@@ -16,7 +16,7 @@ This repository includes 35 ImageNet-1K post-training quantization settings. Eac
 
 | Paper | Implementation | Settings | Weights |
 |---|---|---:|---|
-| Tables 1(a) and 1(b) | [CNN with I2LP and recI2LP](cnn/README.md) | 10 | [ResNet-18 TV-like checkpoint or timm weights](cnn/README.md#resnet-18-tv-like-weights), MobileNetV2 from timm |
+| Tables 1(a) and 1(b) | [ResNet-18 and MobileNetV2](cnn/README.md) | 10 | [ResNet-18 TV-like checkpoint or timm weights](cnn/README.md#resnet-18-tv-like-weights), MobileNetV2 from timm |
 | Table 1(c) | [DeiT with RepQViT+](vit/repq/README.md) | 15 | Pretrained timm models |
 | Table 2 | [DeiT with AdaLog](vit/adalog/README.md) | 6 | Pretrained timm models |
 | Table 4 | [DINOv3 linear probes](dinov3/README.md) | 4 | [timm backbone](dinov3/README.md#prepare-the-backbone) and [locally trained classifier](dinov3/README.md#train-the-linear-probe) |
