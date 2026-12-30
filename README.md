@@ -16,12 +16,12 @@ This repository includes 35 ImageNet-1K post-training quantization settings. Eac
 
 | Paper | Implementation | Settings | Weights |
 |---|---|---:|---|
-| Tables 1(a) and 1(b) | [ResNet-18 and MobileNetV2](cnn/README.md) | 10 | [ResNet-18 TV-like checkpoint or timm weights](cnn/README.md#resnet-18-tv-like-weights), MobileNetV2 from timm |
+| Tables 1(a) and 1(b) | [ResNet-18 and MobileNetV2](cnn/README.md) | 10 | [Pretrained timm models](cnn/README.md#pretrained-weights) |
 | Table 1(c) | [DeiT with RepQViT+](vit/repq/README.md) | 15 | Pretrained timm models |
 | Table 2 | [DeiT with AdaLog](vit/adalog/README.md) | 6 | Pretrained timm models |
 | Table 4 | [DINOv3 linear probes](dinov3/README.md) | 4 | [timm backbone](dinov3/README.md#prepare-the-backbone) and [locally trained classifier](dinov3/README.md#train-the-linear-probe) |
 
-**ResNet-18.** Without the paper's TV-like checkpoint, the launchers automatically load `resnet18.tv_in1k` from timm and warn that the initial weights differ.
+**ResNet-18.** The paper's TV-like checkpoint is not publicly available. The launchers default to timm's `resnet18.tv_in1k` and log a warning.
 
 All 35 presets allow up to 10 bit-selection iterations, including the first pass. The search stops early when no candidate improves the selection loss.
 

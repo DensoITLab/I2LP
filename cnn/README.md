@@ -12,11 +12,12 @@ python3 -m pip install -r requirements.txt
 export IMAGENET_ROOT=/path/to/imagenet
 ```
 
-## ResNet-18 TV-like weights
+## Pretrained weights
 
-The paper's checkpoint is currently unavailable for public download. If you have a copy, pass `--checkpoint PATH`, set `RESNET18_CHECKPOINT`, or place it at `model_zoo/res18_tv_like/resnet18_tv_like.safetensors`. The launcher checks these in order.
+Both launchers use pretrained timm weights by default and download them if needed.
 
-Without a local checkpoint, both launchers load `resnet18.tv_in1k` from timm and warn that the initial weights differ from the paper's. Bit widths and accuracy may change. MobileNetV2 uses `mobilenetv2_100.ra_in1k` from timm.
+- **ResNet-18** uses `resnet18.tv_in1k`. The paper's TV-like checkpoint is not publicly available. The launchers warn that the initial weights differ, which may affect the selected bit widths and accuracy.
+- **MobileNetV2** uses `mobilenetv2_100.ra_in1k`.
 
 ## Run
 
