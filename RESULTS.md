@@ -39,7 +39,9 @@ Run from [`cnn/`](cnn/README.md). The paper and the reruns below used the [TV-li
 
 The 4-bit I2LP rerun stopped at iteration 7. The reference run reached 55.496% at 29.013623 G BOPs. Only the final linear layer differed in the selected allocation, with 7 bits in the rerun and 8 in the reference.
 
-Both configurations request `joint_output_mse`. The released code calls the input-MSE initializer once per calibration batch for the final layer's activations. The archived code indicates two calls. An earlier dynamic-fine run reached 55.876% and is excluded from the summary above.
+The 4-bit I2LP reference run and rerun both specified `joint_output_mse`. In a CPU check of the final linear layer with these settings, neither implementation evaluated joint output MSE. The archived code called the input-MSE initializer for activations twice per calibration batch, and the current code called it once.
+
+An earlier dynamic-fine run reached 55.876% and is excluded from the summary above.
 
 ## Table 1(b) — MobileNetV2
 
