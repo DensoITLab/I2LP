@@ -1,6 +1,6 @@
 # ImageNet-1K validation results
 
-All scores are Top-1 accuracy in percent. Tables 1, 2 and 4 cover 35 I2LP and recI2LP presets. [Table 6](#table-6-after-refactoring) reports two additional ResNet-18 runs after refactoring.
+All scores are Top-1 accuracy in percent. Tables 1, 2 and 4 cover 35 I2LP and recI2LP presets.
 
 - **Paper** gives the published accuracy and cost.
 - **GPU rerun** gives one measurement per tested preset from an earlier version of the code. The rerun cost belongs to the allocation that produced that score. A dash (—) means no rerun is reported here.
@@ -100,19 +100,3 @@ Run from [`dinov3/`](dinov3/README.md).
 | I2LP | `dinov3-huge-plus-i2lp` | 86.20 | 86.902 | 6.1909 | 6.180710 |
 
 Table 4 uses a 224×224 reference resolution for both U6 and I2LP backbone costs and 256×256 inputs for validation. In the earlier Base and Huge+ rerun logs, the final `selected_resource` field contained the budget. The rerun costs above come from `best_resource` at the last accepted update and agree with the costs recomputed from the selected bits.
-
-## Table 6 after refactoring
-
-We reran each ResNet-18 search once with seed 1, dynamic-fine calibration and a 4-bit equivalent budget of 29.025174 G BOPs. I2LP used no reconstruction during search. recI2LP-200 used 200 QDrop steps per block during search. Both runs used 20,000 steps per block for final reconstruction. The 200-step entry in Table 6(b) uses the same post-reconstruction result as recI2LP-200 in Table 6(a).
-
-| Search method | Paper after MSE init | Paper after QDrop | Rerun after MSE init | Rerun after QDrop | Rerun G BOPs |
-|---|---:|---:|---:|---:|---:|
-| I2LP | 55.30 | 69.97 | 56.062 | 69.650 | 29.020848 |
-| recI2LP-200 | 51.26 | 70.10 | 51.546 | 70.126 | 28.879553 |
-
-For each run, follow the [CNN setup](cnn/README.md) and run `bash scripts/run_reci2lp.bash resnet18-bops4 --dry-run` from `cnn/`. Use a fresh output directory for each run. Append the corresponding options below to the **printed command** and execute it.
-
-- **I2LP** uses `bitselection.recloss_opt False bitselection.niter_in_recloss_opt 200`. Disabling reconstruction during search leaves final QDrop enabled.
-- **recI2LP-200** uses `bitselection.recloss_opt True bitselection.niter_in_recloss_opt 200`.
-
-Read `test after scale init @ hard mode` and `test after PTQ @ hard mode` from the same `console0.log` for each row.
